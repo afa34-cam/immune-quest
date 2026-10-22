@@ -322,11 +322,19 @@ function setupSimpleMenu(config) {
 
         <div class="modal-tab-content active" id="gtab-about">
           <div class="modal-section">
-            <div class="modal-section-title">About</div>
+            <div class="modal-section-title">Immune Quest</div>
             <div class="about-text">
-              <strong style="color:var(--text)">Immune Quest</strong> is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
-              <span style="color:var(--muted)">Version 0.26<br>© 2026 · Developed by Arwen Altenburg with Claude (Sonnet 4.6, 5, Opus 5.5) & Google Gemini.</span>
+              Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
+              <span style="color:var(--muted)">© Version 0.27 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
             </div>
+          </div>
+          <div class="modal-section">
+            <div class="modal-section-title">The Infection Game (legacy)</div>
+            <div class="about-text">Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.</div>
+          </div>
+          <div class="modal-section">
+            <div class="modal-section-title">Other games</div>
+            <div class="about-text"><a href="https://afa34-cam.github.io/germ-hide-and-seek/" target="_blank" rel="noopener">Germ Hide &amp; Seek</a>: learn how the immune system detects germs hiding inside cells.</div>
           </div>
         </div>
 
@@ -344,7 +352,7 @@ function setupSimpleMenu(config) {
               </label>
             </div>
             <div style="font-size:0.8125rem; color:var(--muted); line-height:1.5; margin-top:0.5rem;">
-              We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener" style="color:var(--accent3);">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and funding bodies.
+              We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders.
             </div>
           </div>
           <div class="modal-section">
@@ -357,9 +365,10 @@ function setupSimpleMenu(config) {
             </div>
           </div>
           <div class="modal-section">
-            <div class="modal-section-title">Progress (this device)</div>
-            <div class="modal-btn" style="cursor:pointer; align-self:flex-start;" onclick="gameResetProgress()">
-              <span class="modal-btn-icon">↺</span> Reset all progress
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="modal-section-title">Progress (this device)</div>
+              <div class="modal-btn" style="cursor:pointer;" onclick="gameResetProgress()">Reset
+              </div>
             </div>
           </div>
         </div>
@@ -378,8 +387,7 @@ function setupSimpleMenu(config) {
 
         <div class="modal-tab-content" id="gtab-feedback">
           <div class="modal-section">
-            <div class="modal-section-title">Send feedback</div>
-            <div class="feedback-rating-row" style="margin-top:0.375rem;">
+            <div class="feedback-rating-row">
               <span class="feedback-rating-label">Rate Immune Quest (optional)</span>
               <div class="star-rating" id="game-feedback-rating" data-value="0">
                 <span class="star" data-value="1">★</span>
@@ -391,7 +399,7 @@ function setupSimpleMenu(config) {
             </div>
             <textarea class="feedback-area" id="game-feedback-text" placeholder="Tell us what you think, report a bug, or suggest a new feature..." style="margin-top:0.625rem;"></textarea>
             <button class="feedback-submit" onclick="gameSubmitFeedback()">Send →</button>
-            <div id="game-feedback-confirm" style="font-size:0.75rem;color:var(--accent3);display:none;">✓ Thanks for your feedback!</div>
+            <div id="game-feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;">✓ Thanks for your feedback!</div>
           </div>
         </div>
 

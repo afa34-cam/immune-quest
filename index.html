@@ -361,13 +361,13 @@
     .modal-body { padding:1.125rem; display:flex; flex-direction:column; gap:1rem; }
 
     .modal-section { display:flex; flex-direction:column; gap:0.5rem; }
-    .modal-section-title { font-family:'Orbitron',monospace; font-size:0.6875rem; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+    .modal-section-title { font-family:'Orbitron',monospace; font-size:0.6875rem; letter-spacing:2px; color:var(--text); text-transform:uppercase; }
     /* Divider between sections of a menu tab. */
-    .modal-section + .modal-section { border-top:1px solid var(--border); padding-top:0.75rem; }
+    .modal-section + .modal-section { border-top:1px solid var(--border); margin-top:0.5rem; padding-top:1.5rem; }
 
     .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; }
-    .toggle-label { font-size:0.75rem; color:var(--text); }
-    .toggle-sub   { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+    .toggle-label { font-size:0.8125rem; color:var(--text); }
+    .toggle-sub   { font-size:0.8125rem; color:var(--muted); margin-top:2px; }
     .toggle-switch {
       position:relative; width:2.5rem; height:1.375rem; flex-shrink:0;
     }
@@ -389,7 +389,7 @@
       display:flex; align-items:center; gap:0.625rem;
       padding:0.625rem 0.875rem; border-radius:0.5rem;
       background:rgba(255,255,255,0.04); border:1px solid var(--border);
-      color:var(--text); cursor:pointer; font-size:0.75rem;
+      color:var(--text); cursor:pointer; font-size:0.8125rem;
       transition:border-color 0.2s, background 0.2s;
       text-decoration:none; font-family:'Nunito',sans-serif;
     }
@@ -399,7 +399,9 @@
     .share-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
 
     .about-text { font-size:0.8125rem; color:var(--muted); line-height:1.7; }
-    .about-text a { color:var(--accent); text-decoration:none; }
+    /* Every text link in the menu looks the same: cyan, no underline. */
+    .modal-body a:not(.modal-btn) { color:var(--accent); text-decoration:none; }
+    .modal-body a:not(.modal-btn):hover { color:var(--text); }
     .onboarding-dots { display:flex; gap:0.375rem; margin-top:0.875rem; justify-content:center; }
     .onboarding-dots span {
       width:0.375rem; height:0.375rem; border-radius:50%; background:var(--border);
@@ -421,7 +423,7 @@
     .feedback-area {
       width:100%; background:rgba(255,255,255,0.03); border:1px solid var(--border);
       border-radius:0.5rem; padding:0.625rem; color:var(--text); font-family:'Nunito',sans-serif;
-      font-size:0.75rem; resize:vertical; min-height:5rem; outline:none;
+      font-size:0.8125rem; resize:vertical; min-height:5rem; outline:none;
     }
     .feedback-area:focus { border-color:var(--accent); }
     /* Optional star rating above the feedback text (value read from the
@@ -430,7 +432,8 @@
     .star-rating { display:flex; gap:0.25rem; font-size:1.375rem; line-height:1; cursor:pointer; }
     .star-rating .star { color:rgba(255,255,255,0.15); transition:color .15s; }
     .star-rating .star.filled { color:#ffb400; }
-    .feedback-rating-label { font-size:0.75rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-family:'Orbitron',monospace; }
+    /* Styled like the section headings. */
+    .feedback-rating-label { font-size:0.6875rem; color:var(--text); letter-spacing:2px; text-transform:uppercase; font-family:'Orbitron',monospace; }
     .onboarding-next-btn {
       padding:0.5rem 1rem; background:rgba(57,255,20,0.08); border:1px solid var(--accent3);
       border-radius:0.5rem; color:var(--accent3); font-family:'Orbitron',monospace;
@@ -619,7 +622,7 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=227">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=228">
   <style>
     /* Landing-page header, in rem so it scales with the rest of this page
        (overrides games/shared/ui.css, which stays px for the games). */
@@ -939,15 +942,19 @@
       <!-- About tab -->
       <div class="modal-tab-content active" id="tab-about">
         <div class="modal-section">
-          <div class="modal-section-title">About</div>
+          <div class="modal-section-title">Immune Quest</div>
           <div class="about-text">
-            <strong style="color:var(--text)">Immune Quest</strong> is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
-
-            <span style="color:var(--muted)">Version 0.26<br>© 2026 · Developed by Arwen Altenburg with Claude (Sonnet 4.6, 5, Opus 5.5) & Google Gemini.</span><br><br>
-
-            <b>The Infection Game (legacy)</b><br>
-            Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.<br><br>
+            Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
+            <span style="color:var(--muted)">© Version 0.27 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-title">The Infection Game (legacy)</div>
+          <div class="about-text">Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.</div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-title">Other games</div>
+          <div class="about-text"><a href="https://afa34-cam.github.io/germ-hide-and-seek/" target="_blank" rel="noopener">Germ Hide &amp; Seek</a>: learn how the immune system detects germs hiding inside cells.</div>
         </div>
       </div>
 
@@ -966,7 +973,7 @@
             </label>
           </div>
           <div style="font-size:0.8125rem; color:var(--muted); line-height:1.5; margin-top:0.5rem;">
-            We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener" style="color:var(--accent3);">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders, which helps keep Immune Quest free.
+            We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders.
           </div>
         </div>
         <div class="modal-section">
@@ -986,9 +993,12 @@
           </div>
         </div>
         <div class="modal-section">
-          <div class="modal-section-title">Progress (this device)</div>
-          <div class="modal-btn" style="cursor:pointer; align-self:flex-start;" onclick="resetProgress()">
-            <span class="modal-btn-icon">↺</span> Reset all progress
+          <!-- Heading and button side by side (the button kept out of the
+               heading, so it doesn't take the heading's capitals). -->
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="modal-section-title">Progress (this device)</div>
+            <div class="modal-btn" style="cursor:pointer;" onclick="resetProgress()">Reset
+            </div>
           </div>
         </div>
       </div>
@@ -1017,8 +1027,7 @@
       <!-- Feedback tab -->
       <div class="modal-tab-content" id="tab-feedback">
         <div class="modal-section">
-          <div class="modal-section-title">Send feedback</div>
-          <div class="feedback-rating-row" style="margin-top:0.375rem;">
+          <div class="feedback-rating-row">
             <span class="feedback-rating-label">Rate Immune Quest (optional)</span>
             <div class="star-rating" id="feedback-rating" data-value="0">
               <span class="star" data-value="1">★</span>
@@ -1030,7 +1039,7 @@
           </div>
           <textarea class="feedback-area" id="feedback-text" placeholder="Tell us what you think, report a bug, or suggest a new feature..." style="margin-top:0.625rem;"></textarea>
           <button class="feedback-submit" onclick="submitFeedback()">Send →</button>
-          <div id="feedback-confirm" style="font-size:0.75rem;color:var(--accent3);display:none;">✓ Thanks for your feedback!</div>
+          <div id="feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;">✓ Thanks for your feedback!</div>
         </div>
       </div>
 
@@ -2243,7 +2252,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=227"></script>
+<script src="./games/shared/ui.js?cachebust=228"></script>
 
 <script>
 // Initialize shared UI for main hub

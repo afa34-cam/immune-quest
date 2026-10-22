@@ -151,13 +151,13 @@ footer a{
 .modal-tab-content.active{ display:flex; flex-direction:column; gap:0.75rem; }
 
 .modal-section{ display:flex; flex-direction:column; gap:0.5rem; }
-.modal-section-title{ font-family:'Orbitron',monospace; font-size:0.6875rem; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+.modal-section-title{ font-family:'Orbitron',monospace; font-size:0.6875rem; letter-spacing:2px; color:var(--text); text-transform:uppercase; }
 /* Divider between sections of a menu tab. */
-.modal-section + .modal-section{ border-top:1px solid var(--border); padding-top:0.75rem; }
+.modal-section + .modal-section{ border-top:1px solid var(--border); margin-top:0.5rem; padding-top:1.5rem; }
 
 .toggle-row{ display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; }
-.toggle-label{ font-size:0.75rem; color:var(--text); }
-.toggle-sub{ font-size:0.75rem; color:var(--muted); margin-top:2px; }
+.toggle-label{ font-size:0.8125rem; color:var(--text); }
+.toggle-sub{ font-size:0.8125rem; color:var(--muted); margin-top:2px; }
 .toggle-switch{ position:relative; width:2.5rem; height:1.375rem; flex-shrink:0; }
 .toggle-switch input{ opacity:0; width:0; height:0; }
 .toggle-slider{
@@ -175,7 +175,7 @@ footer a{
   display:flex; align-items:center; gap:0.625rem;
   padding:0.625rem 0.875rem; border-radius:0.5rem;
   background:rgba(255,255,255,.04); border:1px solid var(--border);
-  color:var(--text); cursor:pointer; font-size:0.75rem;
+  color:var(--text); cursor:pointer; font-size:0.8125rem;
   transition:border-color .2s, background .2s;
   text-decoration:none; font-family:'Nunito',sans-serif;
 }
@@ -185,12 +185,14 @@ footer a{
 .share-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
 
 .about-text{ font-size:0.8125rem; color:var(--muted); line-height:1.7; }
-.about-text a{ color:var(--accent); text-decoration:none; }
+/* Every text link in the menu looks the same: cyan, no underline. */
+.modal-body a:not(.modal-btn){ color:var(--accent); text-decoration:none; }
+.modal-body a:not(.modal-btn):hover{ color:var(--text); }
 
 .feedback-area{
   width:100%; background:rgba(255,255,255,.03); border:1px solid var(--border);
   border-radius:0.5rem; padding:0.625rem; color:var(--text); font-family:'Nunito',sans-serif;
-  font-size:0.75rem; resize:vertical; min-height:5rem; outline:none;
+  font-size:0.8125rem; resize:vertical; min-height:5rem; outline:none;
 }
 .feedback-area:focus{ border-color:var(--accent); }
 /* Star rating (same markup as the platform page's feedback tab). */
@@ -198,7 +200,8 @@ footer a{
 .star-rating{ display:flex; gap:0.25rem; font-size:1.375rem; line-height:1; cursor:pointer; }
 .star-rating .star{ color:rgba(255,255,255,.15); transition:color .15s; }
 .star-rating .star.filled{ color:#ffb400; }
-.feedback-rating-label{ font-size:0.75rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-family:'Orbitron',monospace; }
+/* Styled like the section headings. */
+.feedback-rating-label{ font-size:0.6875rem; color:var(--text); letter-spacing:2px; text-transform:uppercase; font-family:'Orbitron',monospace; }
 .feedback-submit{
   padding:0.5625rem 1.125rem; background:rgba(0,229,255,.1); border:1px solid var(--accent);
   border-radius:0.5rem; color:var(--accent); font-family:'Orbitron',monospace;
