@@ -1,1 +1,6 @@
 **/.DS_Store
+
+# Full-size originals, kept locally only (the site uses smaller copies made
+# from them — see assets/images/patient/make-sizes.swift).
+assets/icons/app-icon-original.png
+assets/images/patient/patient_upscale.png

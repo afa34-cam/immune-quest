@@ -619,7 +619,7 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=226">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=227">
   <style>
     /* Landing-page header, in rem so it scales with the rest of this page
        (overrides games/shared/ui.css, which stays px for the games). */
@@ -734,7 +734,18 @@
             <div class="tooltip-action" id="tt-action"></div>
           </div>
 
-          <img src="assets/images/patient/patient.png"
+          <!-- Patient body (transparent PNG) in three widths, made from
+               patient_upscale.png by make-sizes.swift. The browser downloads
+               only the smallest one that's sharp enough for the screen.
+               `sizes` is a first guess from the window height (the body
+               fills the height below the header; width = height × 0.42);
+               layoutPatient() then sets the exact drawn width. -->
+          <img src="assets/images/patient/patient-600.png"
+               srcset="assets/images/patient/patient-600.png 600w,
+                       assets/images/patient/patient-900.png 900w,
+                       assets/images/patient/patient-1200.png 1200w"
+               sizes="calc((100vh - 10rem) * 0.42)" width="600" height="1437"
+               decoding="async" fetchpriority="high"
                alt="Patient body"
                id="patient-img"
                style="width:100%;height:auto;display:block;mix-blend-mode:screen;"
@@ -751,7 +762,7 @@
               <path d="M38 136 Q34 150 33 175 Q32 190 36 197 L50 197 L50 137 Z"/>
               <path d="M62 136 Q66 150 67 175 Q68 190 64 197 L50 197 L50 137 Z"/>
             </svg>
-            <div style="font-size:0.6875rem;color:var(--muted);text-align:center;padding:0 0.75rem;">assets/images/patient/patient.png</div>
+            <div style="font-size:0.6875rem;color:var(--muted);text-align:center;padding:0 0.75rem;">assets/images/patient/patient-600.png</div>
           </div>
 
           <!-- Hotspot blobs — positioned via JS -->
@@ -932,7 +943,7 @@
           <div class="about-text">
             <strong style="color:var(--text)">Immune Quest</strong> is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
 
-            <span style="color:var(--muted)">Version 0.25<br>© 2026 · Developed by Arwen Altenburg with Claude (Sonnet 4.6, 5, Opus 5.5) & Google Gemini.</span><br><br>
+            <span style="color:var(--muted)">Version 0.26<br>© 2026 · Developed by Arwen Altenburg with Claude (Sonnet 4.6, 5, Opus 5.5) & Google Gemini.</span><br><br>
 
             <b>The Infection Game (legacy)</b><br>
             Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.<br><br>
@@ -1261,7 +1272,7 @@ function positionBlobs() {
 // than the centre column. Only the box width is set; the image keeps its
 // aspect ratio, so #patient-inner matches the drawn body (positionBlobs()
 // relies on that).
-const PATIENT_ASPECT = 606 / 1451; // patient.png width / height
+const PATIENT_ASPECT = 2424 / 5804; // patient image width / height (all sizes)
 function layoutPatient() {
   const inner = document.getElementById('patient-inner');
   const wrap = inner?.parentElement;
@@ -1275,13 +1286,24 @@ function layoutPatient() {
   const mainPadBottom = parseFloat(getComputedStyle(document.querySelector('.main')).paddingBottom) || 0;
   const top = inner.getBoundingClientRect().top + window.scrollY;
   const availH = Math.max(15 * rem, window.innerHeight - top - mainPadBottom);
+  const width = Math.floor(Math.min(wrap.clientWidth, availH * aspect));
   inner.style.maxWidth = 'none';
-  inner.style.width = Math.floor(Math.min(wrap.clientWidth, availH * aspect)) + 'px';
+  inner.style.width = width + 'px';
+  // Tells the browser the drawn width, so it picks the right image size
+  // (it fetches a bigger one if needed, and never swaps back to a smaller).
+  if (img) img.sizes = width + 'px';
 }
 
 function relayoutPatient() { layoutPatient(); positionBlobs(); }
+// While a window is being resized, relayout at most once per frame.
+let _relayoutQueued = false;
+function relayoutPatientSoon() {
+  if (_relayoutQueued) return;
+  _relayoutQueued = true;
+  requestAnimationFrame(() => { _relayoutQueued = false; relayoutPatient(); });
+}
 window.addEventListener('load', relayoutPatient);
-window.addEventListener('resize', relayoutPatient);
+window.addEventListener('resize', relayoutPatientSoon);
 // Header/card heights shift once the web fonts arrive.
 document.fonts?.ready.then(relayoutPatient);
 
@@ -2221,7 +2243,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=226"></script>
+<script src="./games/shared/ui.js?cachebust=227"></script>
 
 <script>
 // Initialize shared UI for main hub

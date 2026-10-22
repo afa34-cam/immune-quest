@@ -168,3 +168,4 @@ works (laptop and iPad web app):
 - [ ] Select screen: tapping the selected virus again, or tapping anywhere outside the cards and details panel, deselects it and the cards return to full size.
 - [ ] Selecting Latency or Cytokine Neutralisation: only the cells where it can be played keep their tissue's glow (Latency: healthy cells up to 2 rows below the infection; Neutralisation: that colour's shield cells); all other cells go plain. Deselecting or playing the card brings the normal glow back.
 - [ ] Selecting a Cytokine Neutralisation card when there's no cytokine of its colour: the hint banner (pink) says "No {colour} cytokines to neutralise. Select another card to play or select ‘End Turn’." and the card stays in hand.
+- [ ] Platform page: the new sharper patient body shows (transparent, no box), virus marker still on the lung; it loads quickly on laptop and iPad.
