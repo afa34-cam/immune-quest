@@ -93,7 +93,7 @@ function renderHeader(config) {
     .replace(/<span>/g, `<span style="color: ${config.gameLogoSpanColor};">`)
     .replace(/<\/span>/g, '</span>');
 
-  let helpHtml = '', menuHtml = '', restartHtml = '', fullscreenHtml = '';
+  let helpHtml = '', menuHtml = '', restartHtml = '', fullscreenHtml = '', selectBackHtml = '';
   if(config.showHelpButton) {
     helpHtml = `<button class="help-btn" id="help-trigger" onclick="openHelp && openHelp()" title="${t('header.tutorial')}">?</button>`;
   }
@@ -117,10 +117,16 @@ function renderHeader(config) {
   if(config.showRestartButton) {
     restartHtml = `<button class="menu-btn icon-only" id="restart-trigger" onclick="restartMission()" title="${t('header.restart')}" aria-label="${t('header.restart')}"><span class="hdr-icon">↺</span></button>`;
   }
-  // Language flag (only once a second language is finished).
-  const langHtml = I18N.flagButtonHtml();
-  // Same order on every page of the platform: (flag,) MENU, ?, (Restart,) Fullscreen.
-  const headerRightContent = langHtml + menuHtml + helpHtml + restartHtml + fullscreenHtml;
+  // Back to the game's own select screen (games with a backToSelectScreen()
+  // — Stealth). Like Restart, the page decides when it's visible.
+  if(config.showSelectBackButton) {
+    selectBackHtml = `<button class="menu-btn icon-only" id="select-back-trigger" onclick="backToSelectScreen()" title="${t('header.backToSelect')}" aria-label="${t('header.backToSelect')}"><span class="hdr-icon">←</span></button>`;
+  }
+  // Language flag (only once a second language is finished). A game can
+  // leave it out (hideLanguageFlag) — the language is then in its menu.
+  const langHtml = config.hideLanguageFlag ? '' : I18N.flagButtonHtml();
+  // Same order on every page of the platform: (flag,) (Back to select,) MENU, ?, (Restart,) Fullscreen.
+  const headerRightContent = langHtml + selectBackHtml + menuHtml + helpHtml + restartHtml + fullscreenHtml;
 
   const headerHtml = `
     <div class="logo-wrap">
@@ -336,7 +342,7 @@ function setupSimpleMenu(config) {
             <div class="modal-section-title">${t('app.name')}</div>
             <div class="about-text">
               ${t('about.text')}<br><br>
-              <span style="color:var(--muted)">${t('about.credits', { version: '1.01' })}</span>
+              <span style="color:var(--muted)">${t('about.credits', { version: '1.02' })}</span>
             </div>
           </div>
           <div class="modal-section">

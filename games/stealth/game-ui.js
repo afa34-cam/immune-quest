@@ -2149,13 +2149,25 @@ function alignEndScreenBoard() {
   alignNarrationToBoard(); // the board just moved — keep the log level with it
 }
 
-// Header ↺ button: back to the virus select screen. Asks first while a
+// Header ← button: back to the virus select screen. Asks first while a
 // mission is still in progress (a one-tap header button is easy to hit).
-function restartMission() {
+function backToSelectScreen() {
   if (!activeGame) return;
   const question = I18N.t(activeGame.isTutorial ? 'tutorial.leaveQuestion' : 'end.restartQuestion');
   if (activeGame.state === 'playing' && !confirm(question)) return;
   exitMission();
+}
+
+// Header ↺ button: starts the mission again with the same virus (the
+// saved loadout), or the tutorial again. Asks first while in progress.
+function restartMission() {
+  if (!activeGame) return;
+  const tutorial = activeGame.isTutorial;
+  const question = I18N.t(tutorial ? 'tutorial.leaveQuestion' : 'end.restartQuestion');
+  if (activeGame.state === 'playing' && !confirm(question)) return;
+  exitMission();
+  if (tutorial) startTutorial();
+  else startMission();
 }
 
 // Switching language reloads the game (lib/i18n.js), which can't carry a

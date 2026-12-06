@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070c18">
   <title>Immune Quest</title>
   <!-- The game's words in the player's language: loads locales/*.js and t() -->
-  <script src="lib/i18n.js?cachebust=234"></script>
+  <script src="lib/i18n.js?cachebust=235"></script>
   <!-- Home Screen web app? (sets the extra top spacing below the status bar) -->
   <script>
     if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
@@ -169,7 +169,7 @@
     .power-segs { position:absolute; inset:0; display:flex; }
     .seg { flex:1; border-right:1px solid rgba(0,0,0,0.22); }
     .seg:last-child { border-right:none; }
-    /* Blinking status line; its icon (.status-icon) is drawn bigger. */
+    /* Status line (blink speed is set from JS by severity); its icon (.status-icon) is drawn bigger. */
     .status-text { font-size:0.75rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; animation:blink 1.6s step-end infinite;
                    display:flex; align-items:center; gap:0.4375rem; }
     .status-icon { font-size:1.5rem; line-height:1; }
@@ -628,7 +628,7 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=234">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=235">
   <style>
     /* Landing-page header, in rem so it scales with the rest of this page
        (overrides games/shared/ui.css, which stays px for the games). */
@@ -951,7 +951,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.01"}'>© Version 1.01 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.02"}'>© Version 1.02 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -1825,6 +1825,27 @@ function syncFullscreenButtons() {
 // ════════════════════════════════════════════════
 function requestCloseGame() {
   if (!currentGameType || !SELF_REPORT_GAMES.has(currentGameType)) { closeGame(); return; }
+  // Once the game is completed (and no relapse needs treating), ask about a
+  // new high score instead of whether the mission was completed.
+  const type = currentGameType;
+  const replay = localStorage.getItem('iq_cleared_' + type) === '1'
+              && sessionStorage.getItem('iq_relapse') !== type;
+  const best = parseInt(localStorage.getItem('iq_score_' + type) || '0', 10);
+  const q = document.querySelector('#score-report-stage-ask .score-report-title');
+  const yes = document.querySelector('#score-report-stage-ask .score-report-btn.primary');
+  const no = document.querySelector('#score-report-stage-ask .score-report-btn:not(.primary)');
+  const title = document.querySelector('#score-report-stage-score .score-report-title');
+  if (replay) {
+    q.textContent = best > 0 ? t('scoreReport.highScoreQuestion', { n: best }) : t('scoreReport.highScoreQuestionNoBest');
+    yes.textContent = t('scoreReport.highScoreYes');
+    no.textContent = t('scoreReport.highScoreNo');
+    title.textContent = t('scoreReport.highScoreNiceWork');
+  } else {
+    q.textContent = t('scoreReport.question');
+    yes.textContent = t('scoreReport.yes');
+    no.textContent = t('scoreReport.notYet');
+    title.textContent = t('scoreReport.niceWork');
+  }
   document.getElementById('score-report-stage-ask').style.display = 'flex';
   document.getElementById('score-report-stage-score').style.display = 'none';
   document.getElementById('score-report-input').value = '';
@@ -2122,6 +2143,9 @@ function loadProgress() {
   const stEl = document.getElementById('status-text');
   stEl.innerHTML = `<span class="status-icon">${s.icon}</span> ${s.text}`;
   stEl.style.color = s.col;
+  // Blink faster as health gets worse; full health stays steady.
+  const blinkSecs = [0, 2.4, 1.6, 1.0, 0.6][severity];
+  stEl.style.animation = blinkSecs ? `blink ${blinkSecs}s step-end infinite` : 'none';
   const csEl = document.getElementById('c-status');
   csEl.textContent = s.cs; csEl.className = 'chart-val ' + s.cc;
 
@@ -2310,7 +2334,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=234"></script>
+<script src="./games/shared/ui.js?cachebust=235"></script>
 
 <script>
 // Initialize shared UI for main hub

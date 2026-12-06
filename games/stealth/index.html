@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stealth Mission — Immune Quest</title>
 <!-- The game's words in the player's language: loads locales/*.js and t() -->
-<script src="../../lib/i18n.js?cachebust=234"></script>
+<script src="../../lib/i18n.js?cachebust=235"></script>
 <link rel="icon" type="image/png" href="../../assets/icons/app-icon.png">
 <link rel="apple-touch-icon" href="../../assets/icons/app-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?cachebust=234">
+<link rel="stylesheet" href="../shared/ui.css?cachebust=235">
 <style>
   /* ═══════════════════════════════════════════════════════════════
      STEALTH MISSION — page styles
@@ -432,9 +432,9 @@
   /* ── Tablet header (.compact-game-header on <html>, in game only) ──
      The page header is removed to give the board its height; its elements
      move into #game-corner (setCompactGameHeader(), game-ui.js):
+       [ ← IMMUNE QUEST ]       ← exactly as wide as the button row
        logo
-       [☰] [?] [↺] [⛶]          ← square buttons (⛶ only when offered)
-       [ ← IMMUNE QUEST ]       ← exactly as wide as the row above
+       [←] [☰] [?] [↺] [⛶]      ← square buttons (⛶ only when offered)
      A grid with one column per square button (--corner-cols, set in JS). */
   .game-corner{ display:none; }
   :root.compact-game-header body.in-game .header-outer{ display:none; }
@@ -472,7 +472,7 @@
   .game-corner #fullscreen-trigger .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>"); }
   .game-corner #fullscreen-trigger.is-fullscreen .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></svg>"); }
   .game-corner .back-link{
-    order:2; grid-column:1 / -1;
+    order:-1; grid-column:1 / -1; margin-bottom:0.25rem;
     display:inline-flex; align-items:center; justify-content:center; gap:0.375rem;
     height:2.75rem; box-sizing:border-box; white-space:nowrap;
     border:1px solid var(--border); border-radius:0.5rem;
@@ -480,9 +480,10 @@
   }
   .game-corner .back-link .hdr-icon{ font-size:0.875rem; }
   .game-corner .back-link:hover{ border-color:var(--accent); }
-  /* Restart (header) only during a mission. */
-  #restart-trigger{ display:none; }
-  body.in-game #restart-trigger{ display:inline-flex; align-items:center; justify-content:center; }
+  .game-corner #select-back-trigger .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg>"); }
+  /* Restart and Back to select (header) only during a mission. */
+  #restart-trigger, #select-back-trigger{ display:none; }
+  body.in-game #restart-trigger, body.in-game #select-back-trigger{ display:inline-flex; align-items:center; justify-content:center; }
 
   /* Left column beside the boards: the phase tracker. */
   .side-col{
@@ -1891,21 +1892,25 @@ const STEALTH_GAME_CONFIG = {
   // Icon-only Fullscreen button.
   fullscreenIconOnly: true,
   showRestartButton: true,
+  // ← back to the virus select screen (in a mission only).
+  showSelectBackButton: true,
+  // No flag here: the language can be changed from the menu.
+  hideLanguageFlag: true,
   showFooter: false,
   menuType: 'simple',
 };
 </script>
 
-<script src="../shared/ui.js?cachebust=234"></script>
+<script src="../shared/ui.js?cachebust=235"></script>
 
 <!-- Mission engine -->
-<script src="config.js?cachebust=234"></script>
-<script src="board.js?cachebust=234"></script>
-<script src="cards.js?cachebust=234"></script>
-<script src="game.js?cachebust=234"></script>
-<script src="game-ui.js?cachebust=234"></script>
-<script src="tutorial-game.js?cachebust=234"></script>
-<script src="tutorial.js?cachebust=234"></script>
+<script src="config.js?cachebust=235"></script>
+<script src="board.js?cachebust=235"></script>
+<script src="cards.js?cachebust=235"></script>
+<script src="game.js?cachebust=235"></script>
+<script src="game-ui.js?cachebust=235"></script>
+<script src="tutorial-game.js?cachebust=235"></script>
+<script src="tutorial.js?cachebust=235"></script>
 
 <script>
 // Build the shared header and menu.

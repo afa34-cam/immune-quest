@@ -41,7 +41,7 @@ IQ_STRINGS.en = {
   'games.cancer.sub': 'Skin',
   'games.status.play': '▶ Play',
   'games.status.comingSoon': '⬛ Coming soon',
-  'games.status.completed': '✓ Completed: play again',
+  'games.status.completed': '✓ Play again',
   'games.status.relapse': '⚠ Relapse: treat now',
 
   // ── Platform: patient ─────────────────────────────────────────────
@@ -107,6 +107,11 @@ IQ_STRINGS.en = {
   'scoreReport.enterScore': 'Enter the score shown on screen:',
   'scoreReport.placeholder': 'Score',
   'scoreReport.confirm': 'Confirm →',
+  'scoreReport.highScoreQuestion': 'Did you beat your best score of {n}?',
+  'scoreReport.highScoreQuestionNoBest': 'Did you set a new high score?',
+  'scoreReport.highScoreYes': '✓ Yes, new high score!',
+  'scoreReport.highScoreNo': 'No',
+  'scoreReport.highScoreNiceWork': 'New record!',
 
   // ── Menu (platform and games) ─────────────────────────────────────
   'menu.title': 'Menu',
@@ -180,6 +185,7 @@ IQ_STRINGS.en = {
   'header.fullscreenTitle': 'Fullscreen',
   'header.exitFullscreen': 'EXIT FULLSCREEN',
   'header.restart': 'Restart mission',
+  'header.backToSelect': 'Back to virus select',
 
   // ── Stealth: organs and colours (filled into other text) ──────────
   'organ.lung': 'Lung',
