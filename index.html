@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070c18">
   <title>Immune Quest</title>
   <!-- The game's words in the player's language: loads locales/*.js and t() -->
-  <script src="lib/i18n.js?cachebust=235"></script>
+  <script src="lib/i18n.js?cachebust=237"></script>
   <!-- Home Screen web app? (sets the extra top spacing below the status bar) -->
   <script>
     if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
@@ -628,7 +628,7 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=235">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=237">
   <style>
     /* Landing-page header, in rem so it scales with the rest of this page
        (overrides games/shared/ui.css, which stays px for the games). */
@@ -951,7 +951,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.02"}'>© Version 1.02 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.03"}'>© Version 1.03 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -2334,7 +2334,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=235"></script>
+<script src="./games/shared/ui.js?cachebust=237"></script>
 
 <script>
 // Initialize shared UI for main hub

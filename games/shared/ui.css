@@ -196,6 +196,11 @@ footer a{
   cursor:pointer;
 }
 .language-select:hover, .language-select:focus{ border-color:var(--accent); outline:none; }
+/* Settings dropdown: flag + name in the button; the list (same as the
+   header flag's) opens under it, right-aligned like the button. */
+.lang-picker{ display:inline-flex; }
+.lang-picker .language-select{ display:inline-flex; align-items:center; gap:0.5rem; }
+.lang-picker .lang-menu{ text-transform:none; letter-spacing:0; }
 
 .about-text{ font-size:0.8125rem; color:var(--muted); line-height:1.7; }
 /* Every text link in the menu looks the same: cyan, no underline. */

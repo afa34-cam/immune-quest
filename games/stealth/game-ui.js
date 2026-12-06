@@ -312,6 +312,42 @@ function setCompactGameHeader(on) {
   // One grid column per square button (Fullscreen may not be offered), so
   // the back button below spans exactly that row's width.
   if (on && buttons) corner.style.setProperty('--corner-cols', buttons.children.length);
+  if (on) {
+    fitGameCorner();
+    // Orbitron may still be loading: measure again once it's in.
+    document.fonts?.ready.then(fitGameCorner);
+  } else {
+    const logo = header.querySelector('.logo');
+    if (logo) logo.style.fontSize = '';
+  }
+}
+
+// Tablet corner: the ← IMMUNE QUEST button as tall as the folded mission
+// log bar, and the logo scaled to span the button row exactly (its width
+// differs per language).
+function fitGameCorner() {
+  const corner = document.getElementById('game-corner');
+  if (!document.documentElement.classList.contains('compact-game-header') || !corner) return;
+  const toggle = document.getElementById('narration-toggle');
+  const log = document.getElementById('narration-col');
+  if (toggle && log) {
+    const cs = getComputedStyle(log);
+    const collapsedH = toggle.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth) * 2
+      + parseFloat(cs.paddingTop); // folded bar: bottom padding = top padding
+    corner.style.setProperty('--log-bar-h', collapsedH + 'px');
+  }
+  const logo = corner.querySelector('.logo');
+  if (!logo) return;
+  logo.style.fontSize = '';
+  const target = logo.clientWidth;
+  for (let i = 0; i < 2; i++) { // second pass corrects for letter-spacing
+    logo.style.width = 'max-content';
+    const natural = logo.getBoundingClientRect().width;
+    logo.style.width = '';
+    if (!natural || !target) return;
+    const size = parseFloat(getComputedStyle(logo).fontSize) * target / natural;
+    logo.style.fontSize = size + 'px';
+  }
 }
 
 // ═══ 3. Mission start & main render ════════════════════════════════
