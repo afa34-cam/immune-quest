@@ -4,3 +4,11 @@
 # from them — see assets/images/patient/make-sizes.swift).
 assets/icons/app-icon-original.png
 assets/images/patient/patient_upscale.png
+
+# Guides and templates for volunteers (writers, artists, translators):
+# kept locally, not published with the site.
+docs/artists/
+docs/translators/
+docs/writers/
+docs/game-concept-template.md
+docs/Game Concept Template.docx

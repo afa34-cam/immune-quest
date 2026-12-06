@@ -56,7 +56,7 @@ Uh-oh, the immune system has noticed me. The cards it plays appear in the **Immu
 ### Turn 1 · after Immune Response
 
 **T1-10** · _Mood: thinking_  
-**NK Cell** cleared one of my infected cells.
+**NK cell** cleared one of my infected cells.
 
 > **Real biology:** **Natural Killer (NK) cells** are part of the body’s first-response team. They destroy cells that look stressed or infected.
 
@@ -136,7 +136,7 @@ The boost helped me spread two rows further!
 ### Turn 3 · after Immune Response
 
 **T3-2** · _Mood: worried_  
-Ouch! A **T Cell** cleared a whole row of my infected cells.
+Ouch! A **T cell** cleared a whole row of my infected cells.
 
 > **Real biology:** Cells show bits of the proteins inside them on their surface, on molecules called **MHC class I**. **T cells** check these and destroy cells that show signs of a virus.
 
@@ -153,7 +153,7 @@ Another mutation: I gained a **Cytokine Neutralisation (Orange)** card. It went 
 ### Turn 3 · your turn (Pick Cards → End Turn)
 
 **T3-5** · _Mood: happy · Waits for your move_  
-Keep **T-Cell Evasion: Lung** and **Latency**.
+Keep **T cell Evasion: Lung** and **Latency**.
 
 **T3-6** · _Mood: ninja · Waits for your move_  
 Let’s get rid of that orange shield. **Cytokine Neutralisation (Orange)** removes a whole orange block.
@@ -161,7 +161,7 @@ Let’s get rid of that orange shield. **Cytokine Neutralisation (Orange)** remo
 > **Real biology:** Some viruses make proteins that mop up cytokines, so the alarm signal never reaches the neighbouring cells.
 
 **T3-7** · _Mood: thinking · Waits for your move_  
-T cells could be back. **T-Cell Evasion: Lung** cancels the next T Cell the immune system plays in the lung.
+T cells could be back. **T cell Evasion: Lung** cancels the next T cell the immune system plays in the lung.
 
 > **Real biology:** Some viruses hide the MHC class I “windows” on infected cells, so T cells can’t see that the cell is infected.
 
@@ -173,7 +173,7 @@ Keep Latency for next turn.
 ### Turn 4 · after Immune Response
 
 **T4-1** · _Mood: ninja_  
-See? The immune system tried a T Cell in the lung, but my T-Cell Evasion cancelled it! The immune system played a **Red Cytokine**: a block of 9.
+See? The immune system tried a T cell in the lung, but my T cell Evasion cancelled it! The immune system played a **Red Cytokine**: a block of 9.
 
 ### Turn 4 · after Mutation
 
@@ -211,7 +211,7 @@ Done for this turn.
 ### Turn 5 · after Immune Response
 
 **T5-2** · _Mood: wink_  
-Thanks to Tregs, the immune system could play only 1 card: a T Cell. The others had to wait, including **DNA/RNA Sensing**, which could have found my sleeping virus!
+Thanks to Tregs, the immune system could play only 1 card: a T cell. The others had to wait, including **DNA/RNA Sensing**, which could have found my sleeping virus!
 
 ### Turn 5 · your turn (Pick Cards → End Turn)
 
@@ -257,7 +257,7 @@ Keep Vertical Spread for next turn.
 ### Turn 7 · after Immune Response
 
 **T7-1** · _Mood: worried_  
-The immune system is going all out! **mRNA Vaccine** powers up T Cells and Cytokines for 3 turns. A powered-up T Cell clears 2 rows: it just did that in the liver.
+The immune system is going all out! **mRNA Vaccine** powers up T cells and Cytokines for 3 turns. A powered-up T cell clears 2 rows: it just did that in the liver.
 
 > **Real biology:** An mRNA vaccine gives cells temporary instructions to make one harmless virus protein, which trains the immune system to recognise the real virus.
 

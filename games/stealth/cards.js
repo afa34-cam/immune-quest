@@ -36,12 +36,11 @@
 // play's cells — see neutralizeCytokine(), board.js). Any other target
 // fails and the card stays in hand.
 function _cytokineNeutraliseDef(color) {
-  const label = `Cytokine Neutralisation (${color.charAt(0).toUpperCase() + color.slice(1)})`;
-  const article = color === 'orange' ? 'an' : 'a';
+  const label = t('card.cytokineNeutralise.name', { colour: _colour(color) });
   return {
     id: `cytokine-neutralise-${color}`, name: label, icon: '🔕',
     count: 3,
-    tooltip: `Remove a block of ${color.charAt(0).toUpperCase() + color.slice(1)} cytokines from cells.`,
+    tooltip: t('card.cytokineNeutralise.effect', { colour: _colour(color) }),
     targetType: 'immune-cell',
     canTarget(boards, tissue, col, row) {
       const cell = boards[tissue].getCell(col, row);
@@ -51,7 +50,7 @@ function _cytokineNeutraliseDef(color) {
       const board = boards[target.tissue];
       const cell = board.getCell(target.col, target.row);
       if (!this.canTarget(boards, target.tissue, target.col, target.row)) {
-        return { text: `Target must be ${article} ${color} cytokine-shielded cell.`, count: 0, ok: false };
+        return { text: t('cardMsg.mustTargetCytokine.' + color), count: 0, ok: false };
       }
       const cells = board.neutralizeCytokine(color, cell.cytokinePlacementId);
       // `cells` drives the board animation (playSelectedCard(), game-ui.js).
@@ -67,15 +66,15 @@ function _cytokineNeutraliseDef(color) {
 // MHC_EVASION_TURNS immune phases. Only playable where the virus is active.
 function _mhc1DownregDef(tissue) {
   return {
-    id: `mhc1-downreg-${tissue}`, name: `T-Cell Evasion: ${_capitalize(tissue)}`, icon: '🚫',
+    id: `mhc1-downreg-${tissue}`, name: t('card.tCellEvasion.name', { organ: _organ(tissue) }), icon: '🚫',
     count: 2,
-    tooltip: `Primes a hidden defence in ${tissue} for ${_pluralTurns(STEALTH_CONFIG.IMMUNE.MHC_EVASION_TURNS)}. The next T cell card the immune system plays here in that time is fully cancelled.`,
+    tooltip: t('card.tCellEvasion.effect', { organ: _organMid(tissue), turns: _pluralTurns(STEALTH_CONFIG.IMMUNE.MHC_EVASION_TURNS) }),
     targetType: 'none', requiresTissue: tissue,
     apply(boards, target, state) {
-      if (!state.activeTissues.includes(tissue)) return { text: `The virus is not active in the ${tissue}. Select another card or select ‘End Turn’.`, count: 0, ok: false };
+      if (!state.activeTissues.includes(tissue)) return { text: t('cardMsg.virusNotActive', { organ: _organMid(tissue) }), count: 0, ok: false };
       state.mhcActive = state.mhcActive || {};
       state.mhcActive[tissue] = STEALTH_CONFIG.IMMUNE.MHC_EVASION_TURNS;
-      return { text: `T-Cell Evasion (${_capitalize(tissue)}) for ${_pluralTurns(STEALTH_CONFIG.IMMUNE.MHC_EVASION_TURNS)}`, count: 0, ok: true };
+      return { text: t('cardMsg.tCellEvasionPlayed', { organ: _organ(tissue), turns: _pluralTurns(STEALTH_CONFIG.IMMUNE.MHC_EVASION_TURNS) }), count: 0, ok: true };
     },
   };
 }
@@ -85,20 +84,19 @@ function _mhc1DownregDef(tissue) {
 // playable where the virus is active AND there's an Antibody shield to
 // escape — otherwise it fails and the card stays in hand.
 function _antibodyEscapeDef(tissue) {
-  const Tissue = _capitalize(tissue);
   return {
-    id: `antibody-escape-${tissue}`, name: `Antibody Escape: ${Tissue}`, icon: '🛡️', count: 3,
-    tooltip: `Remove all antibodies in ${Tissue}.`,
+    id: `antibody-escape-${tissue}`, name: t('card.antibodyEscape.name', { organ: _organ(tissue) }), icon: '🛡️', count: 3,
+    tooltip: t('card.antibodyEscape.effect', { organ: _organ(tissue) }),
     targetType: 'none', requiresTissue: tissue,
     apply(boards, target, state) {
-      if (!state.activeTissues.includes(tissue)) return { text: `The virus is not active in the ${tissue}. Select another card or select ‘End Turn’.`, count: 0, ok: false };
+      if (!state.activeTissues.includes(tissue)) return { text: t('cardMsg.virusNotActive', { organ: _organMid(tissue) }), count: 0, ok: false };
       const board = boards[tissue];
       const hasAntibodies = board.cells.some(row => row.some(c => c.state === 'immune' && !c.cytokineColor));
-      if (!hasAntibodies) return { text: `No antibodies to escape in the ${tissue}. Select another card to play or select ‘End Turn’.`, count: 0, ok: false };
+      if (!hasAntibodies) return { text: t('cardMsg.noAntibodies', { organ: _organMid(tissue) }), count: 0, ok: false };
       const n = board.grantEscapeImmunity(STEALTH_CONFIG.IMMUNE.ESCAPE_IMMUNITY_TURNS);
       const cleared = board.clearAntibodyProtection();
-      const clearedText = cleared.length ? ` ${cleared.length} antibody cell(s) broken through.` : '';
-      return { text: `Antibody Escape: ${n} infected ${tissue} cell(s) protected for ${_pluralTurns(STEALTH_CONFIG.IMMUNE.ESCAPE_IMMUNITY_TURNS)}.${clearedText}`, count: 0, ok: true, cells: cleared };
+      const clearedText = cleared.length ? ' ' + t('cardMsg.antibodiesBroken', { n: cleared.length }) : '';
+      return { text: t('cardMsg.antibodyEscapePlayed', { n, organ: _organMid(tissue), turns: _pluralTurns(STEALTH_CONFIG.IMMUNE.ESCAPE_IMMUNITY_TURNS) }) + clearedText, count: 0, ok: true, cells: cleared };
     },
   };
 }
@@ -150,8 +148,8 @@ const STEALTH_CARD_DEFS = {
   // Spread cards: the player picks the tissue, the card picks a random
   // valid cell in it.
   'infect-horizontal': {
-    id: 'infect-horizontal', name: 'Horizontal Spread', icon: '↔️', count: 0, // count set per-difficulty, see StealthDeck
-    tooltip: 'Infect a random healthy cell next to an already-infected cell in the same row.',
+    id: 'infect-horizontal', name: t('card.horizontalSpread.name'), icon: '↔️', count: 0, // count set per-difficulty, see StealthDeck
+    tooltip: t('card.horizontalSpread.effect'),
     targetType: 'tissue',
     apply(boards, target, state) {
       const board = boards[target.tissue];
@@ -162,13 +160,13 @@ const STEALTH_CARD_DEFS = {
         ? _crossTissueSpreadCandidates(boards, target.tissue).filter(cand => !inTissue.some(c => c.col === cand.col && c.row === cand.row))
         : [];
       const candidates = [...inTissue, ...crossTissue];
-      if (!candidates.length) return { text: 'No valid horizontal spread target in that tissue.', count: 0, ok: false };
+      if (!candidates.length) return { text: t('cardMsg.noHorizontalTarget'), count: 0, ok: false };
       const pick = candidates[Math.floor(Math.random() * candidates.length)];
       const ok = board._infect(board.getCell(pick.col, pick.row));
       return {
         text: ok
-          ? `Horizontal Spread: infected [${pick.col + 1},${pick.row + 1}] in ${target.tissue}.`
-          : `No valid horizontal spread target in that tissue.`,
+          ? t('cardMsg.horizontalPlayed', { col: pick.col + 1, row: pick.row + 1, organ: _organMid(target.tissue) })
+          : t('cardMsg.noHorizontalTarget'),
         count: ok ? 1 : 0, ok,
         cells: ok ? [{ col: pick.col, row: pick.row }] : [],
       };
@@ -176,19 +174,19 @@ const STEALTH_CARD_DEFS = {
   },
 
   'infect-vertical': {
-    id: 'infect-vertical', name: 'Vertical Spread', icon: '⬇️', count: 0, // count set per-difficulty, see StealthDeck
-    tooltip: 'Infect a random healthy cell directly below an already-infected cell.',
+    id: 'infect-vertical', name: t('card.verticalSpread.name'), icon: '⬇️', count: 0, // count set per-difficulty, see StealthDeck
+    tooltip: t('card.verticalSpread.effect'),
     targetType: 'tissue',
     apply(boards, target, state) {
       const board = boards[target.tissue];
       const candidates = board.verticalSpreadCandidates();
-      if (!candidates.length) return { text: 'No valid vertical spread target in that tissue.', count: 0, ok: false };
+      if (!candidates.length) return { text: t('cardMsg.noVerticalTarget'), count: 0, ok: false };
       const pick = candidates[Math.floor(Math.random() * candidates.length)];
       const ok = board._infect(board.getCell(pick.col, pick.row));
       return {
         text: ok
-          ? `Vertical Spread: infected [${pick.col + 1},${pick.row + 1}] in ${target.tissue}.`
-          : `No valid vertical spread target in that tissue.`,
+          ? t('cardMsg.verticalPlayed', { col: pick.col + 1, row: pick.row + 1, organ: _organMid(target.tissue) })
+          : t('cardMsg.noVerticalTarget'),
         count: ok ? 1 : 0, ok,
         cells: ok ? [{ col: pick.col, row: pick.row }] : [],
       };
@@ -198,18 +196,18 @@ const STEALTH_CARD_DEFS = {
   // +AMOUNT replication speed for the next spread phase only. Several in
   // one turn stack; all are used up by that one phase.
   'spread-speed-plus': {
-    id: 'spread-speed-plus', name: 'Replication Boost +1', icon: '⚡', count: 4,
-    tooltip: `Increases the replication speed by +${STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT} for the next spread phase. Stacks if played more than once in the same turn.`,
+    id: 'spread-speed-plus', name: t('card.replicationBoost.name'), icon: '⚡', count: 4,
+    tooltip: t('card.replicationBoost.effect', { n: STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT }),
     targetType: 'none',
     apply(boards, target, state) {
       state.replicationBoostAmount = (state.replicationBoostAmount || 0) + STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT;
-      return { text: `Replication Boost +${STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT}: replication speed increased for the next spread phase.`, count: 0, ok: true };
+      return { text: t('cardMsg.replicationBoostPlayed', { n: STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT }), count: 0, ok: true };
     },
   },
 
   'latency': {
-    id: 'latency', name: 'Latency', icon: '😴', count: 4,
-    tooltip: 'Place a dormant cell. This is invisible to the immune system and wakes and infects nearby cells in the spread phase of a later turn. Must be placed within two rows of the current infection front.',
+    id: 'latency', name: t('card.latency.name'), icon: '😴', count: 4,
+    tooltip: t('card.latency.effect'),
     targetType: 'cell',
     canTarget(boards, tissue, col, row) { return boards[tissue].canPlaceDormant(col, row); },
     apply(boards, target, state) {
@@ -217,8 +215,8 @@ const STEALTH_CARD_DEFS = {
       const ok = board.placeDormant(target.col, target.row, 2);
       return {
         text: ok
-          ? `Latency: dormant cell placed at [${target.col + 1},${target.row + 1}] in ${target.tissue}.`
-          : `Target must be healthy and within two rows of the infection front.`,
+          ? t('cardMsg.latencyPlayed', { col: target.col + 1, row: target.row + 1, organ: _organMid(target.tissue) })
+          : t('cardMsg.latencyBadTarget'),
         count: 0, ok,
       };
     },
@@ -229,12 +227,12 @@ const STEALTH_CARD_DEFS = {
   'cytokine-neutralise-red':    _cytokineNeutraliseDef('red'),
 
   'activate-tregs': {
-    id: 'activate-tregs', name: 'Activate Tregs', icon: '🤐', count: 3,
-    tooltip: 'The immune system can only play 1 card on its next turn.',
+    id: 'activate-tregs', name: t('card.activateTregs.name'), icon: '🤐', count: 3,
+    tooltip: t('card.activateTregs.effect'),
     targetType: 'none',
     apply(boards, target, state) {
       state.immuneCardCapTurns = 1;
-      return { text: 'Activate Tregs: the immune system is limited to 1 card next turn.', count: 0, ok: true };
+      return { text: t('cardMsg.tregsPlayed'), count: 0, ok: true };
     },
   },
 
@@ -256,10 +254,16 @@ const TROPISM_CARD_IDS = ['lung-tropism', 'liver-tropism', 'intestine-tropism'];
 //  come in one fixed variant per tissue; every other card picks its own
 //  target when played. Vaccines and Antiviral affect the whole body.
 
-function _capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+// Organ and colour names in the player's language (locales/en.js):
+// _organ('lung') → "Lung" (names, labels), _organMid('lung') → "lung"
+// (inside a sentence); same for colours.
+function _organ(tissue) { return t('organ.' + tissue); }
+function _organMid(tissue) { return t('organ.' + tissue + '.mid'); }
+function _colour(color) { return t('colour.' + color); }
+function _colourMid(color) { return t('colour.' + color + '.mid'); }
 
 // "1 turn" / "N turns" for text built from a config value.
-function _pluralTurns(n) { return `${n} turn${n === 1 ? '' : 's'}`; }
+function _pluralTurns(n) { return t('common.turns', { n }); }
 
 // Cytokine shapes as [dx, dy] offsets from an anchor cell.
 // Blue = tier 0 (1 cell), Orange = tier 1 (5-cell cross), Red = tier 2
@@ -281,8 +285,8 @@ const CYTOKINE_RED_BOOST_SHAPE = [
 // already boxed in — clearing there would only reopen it.
 function _tcellDef(tissue) {
   return {
-    id: `immune-tcell-${tissue}`, name: `T-Cell: ${_capitalize(tissue)}`, icon: '🔬', tissue,
-    tooltip: `Clears an entire row of infected cells in ${_capitalize(tissue)}.`,
+    id: `immune-tcell-${tissue}`, name: t('card.tCell.name', { organ: _organ(tissue) }), icon: '🔬', tissue,
+    tooltip: t('card.tCell.effect', { organ: _organ(tissue) }),
     isUseful(game) { return game.boards[tissue].hasSpreadTarget() && game.boards[tissue]._pickTCellRow() !== null; },
     apply(game, ctx) {
       const board = game.boards[tissue];
@@ -329,8 +333,8 @@ function _adjacentThreatCell(boards, tissue) {
 // reached yet too — the shield is still there when it arrives.
 function _antibodyDef(tissue) {
   return {
-    id: `immune-antibody-${tissue}`, name: `Antibody: ${_capitalize(tissue)}`, icon: '🛡️', tissue,
-    tooltip: `Protects an entire row of cells in ${_capitalize(tissue)} from infection.`,
+    id: `immune-antibody-${tissue}`, name: t('card.antibody.name', { organ: _organ(tissue) }), icon: '🛡️', tissue,
+    tooltip: t('card.antibody.effect', { organ: _organ(tissue) }),
     isUseful(game) { return game.boards[tissue]._pickAntibodyRow(_adjacentThreatRow(game.boards, tissue)) !== null; },
     apply(game) {
       const board = game.boards[tissue];
@@ -384,10 +388,10 @@ function _vaccineAntibodyPickTissue(game) {
 // Cytokine (one per colour): shields a shape of healthy cells for the
 // virus's Cytokine duration (ctx.protectTurns; 0 = permanent).
 function _cytokineDef(color, baseTier) {
-  const cellWord = ({ 0: '1 healthy cell', 1: '5 healthy cells', 2: '9 healthy cells' })[baseTier];
+  const cellCount = ({ 0: 1, 1: 5, 2: 9 })[baseTier];
   return {
-    id: `immune-cytokine-${color}`, name: `Cytokine (${_capitalize(color)})`, icon: { blue: '🔵', orange: '🟠', red: '🔴' }[color], tier: baseTier,
-    tooltip: `Shields ${cellWord} from infection. Duration depends on the virus: 3 turns against Norovirus, 4 against Influenza, and permanently against Hepatitis (only Cytokine Neutralisation removes it). A custom virus's own duration scales with its replication speed, from 3 turns at the slowest up to permanent at the fastest.`,
+    id: `immune-cytokine-${color}`, name: t('card.cytokine.name', { colour: _colour(color) }), icon: { blue: '🔵', orange: '🟠', red: '🔴' }[color], tier: baseTier,
+    tooltip: t('card.cytokine.effect', { n: cellCount }),
     // Useful whenever even a single cell could go somewhere worthwhile.
     isUseful(game) { return _cytokinePickPlacement(game, CYTOKINE_SHAPE_TIERS[0]) !== null; },
     apply(game, ctx) {
@@ -426,8 +430,8 @@ function _nkPickTarget(game) {
 const IMMUNE_CARD_DEFS = {
   // Clears one infected cell in any tissue. Not boosted by mRNA Vaccine.
   'immune-nkcell': {
-    id: 'immune-nkcell', name: 'NK Cell', icon: '⚔️',
-    tooltip: 'Clears 1 infected cell from any tissue.',
+    id: 'immune-nkcell', name: t('card.nkCell.name'), icon: '⚔️',
+    tooltip: t('card.nkCell.effect'),
     isUseful(game) { return _nkPickTarget(game) !== null; },
     apply(game) {
       const target = _nkPickTarget(game);
@@ -452,8 +456,8 @@ const IMMUNE_CARD_DEFS = {
 
   // Finds and clears one dormant (Latency) cell.
   'immune-sensing': {
-    id: 'immune-sensing', name: 'DNA/RNA Sensing', icon: '🧬',
-    tooltip: 'Reveals and clears a latent infected cell.',
+    id: 'immune-sensing', name: t('card.sensing.name'), icon: '🧬',
+    tooltip: t('card.sensing.effect'),
     isUseful(game) { return game.activeTissues.some(t => game.boards[t].hasDormant()); },
     apply(game) {
       const tissue = game.activeTissues.find(t => game.boards[t].hasDormant());
@@ -475,8 +479,8 @@ const IMMUNE_CARD_DEFS = {
   // Permanent −1 replication speed per play, stacking. The effect itself
   // is applied in game.js (_runImmuneResponse / effectiveReplicationSpeed).
   'immune-antiviral': {
-    id: 'immune-antiviral', name: 'Antiviral', icon: '💊',
-    tooltip: 'Permanently reduces the replication speed by -1. Stacks if played more than once.',
+    id: 'immune-antiviral', name: t('card.antiviral.name'), icon: '💊',
+    tooltip: t('card.antiviral.effect'),
     isUseful(game) { return game.activeTissues.some(t => game.boards[t].infectedCount() > 0); },
     apply() {
       return { blocked: true };
@@ -489,8 +493,8 @@ const IMMUNE_CARD_DEFS = {
   // game.js) and sets ctx.mrnaBoosted, so cards played after it in the
   // same turn are already boosted.
   'vaccine-mrna': {
-    id: 'vaccine-mrna', name: 'mRNA Vaccine', icon: '💉',
-    tooltip: 'Powerup that increases the power of cytokines and T cells (clears 2 rows instead of 1).',
+    id: 'vaccine-mrna', name: t('card.mrnaVaccine.name'), icon: '💉',
+    tooltip: t('card.mrnaVaccine.effect'),
     isUseful(game) {
       if (game.mrnaBoostTurns > 0) return false;
       return game.immuneHand.some(c =>
@@ -507,8 +511,8 @@ const IMMUNE_CARD_DEFS = {
   // speed by PROTEIN_SPEED_PENALTY_AMOUNT for PROTEIN_SPEED_PENALTY_TURNS
   // (separate from, and on top of, Antiviral's permanent penalty).
   'vaccine-protein': {
-    id: 'vaccine-protein', name: 'Protein-based Vaccine', icon: '🧪',
-    tooltip: 'Grants a bonus Antibody card for wherever it\'s needed most and reduces the virus\'s replication speed by -2 for 3 turns.',
+    id: 'vaccine-protein', name: t('card.proteinVaccine.name'), icon: '🧪',
+    tooltip: t('card.proteinVaccine.effect'),
     isUseful() { return true; }, // free value, no target required — always play it
     apply(game) {
       // The granted card is returned (not pushed to game.immuneHand here) —

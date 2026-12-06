@@ -25,7 +25,7 @@
 // A made-up virus with a bit of everything. Starts in the lung only.
 const TUTORIAL_LOADOUT_BASE = {
   id: 'tutorial',
-  name: 'Spike',
+  name: I18N.t('tut.spike'),
   icon: '🦠',
   color: '#b06bff',
   tissue: ['lung-tropism'],

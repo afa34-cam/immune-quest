@@ -444,7 +444,7 @@ class StealthGame {
 
     switch (event) {
       case 'none':
-        text = 'The virus did not mutate';
+        text = I18N.t('mutation.none');
         break;
 
       case 'speed_gain': {
@@ -454,7 +454,7 @@ class StealthGame {
         // Report the effective speed — the number the player sees.
         const speedAfter = this.effectiveReplicationSpeed();
         speedDelta = speedAfter - speedBefore;
-        text = speedDelta ? `Mutation - replication speed increased to ${speedAfter}` : 'Mutation - replication speed already at maximum, no effect';
+        text = speedDelta ? I18N.t('mutation.speedUp', { speed: speedAfter }) : I18N.t('mutation.speedMax');
         break;
       }
 
@@ -464,7 +464,7 @@ class StealthGame {
         this.loadout = { ...this.loadout, replication: Math.max(1, this.loadout.replication - 1) };
         const speedAfter = this.effectiveReplicationSpeed();
         speedDelta = speedAfter - speedBefore;
-        text = speedDelta ? `Mutation - replication speed decreased to ${speedAfter}` : 'Mutation - replication speed already at minimum, no effect';
+        text = speedDelta ? I18N.t('mutation.speedDown', { speed: speedAfter }) : I18N.t('mutation.speedMin');
         break;
       }
 
@@ -479,7 +479,7 @@ class StealthGame {
           discarded.forEach(c => this.deck.discardCard(c));
         }
         tissue = t;
-        text = `Mutation - gained Antibody Escape (${_capitalize(t)})`;
+        text = I18N.t('mutation.gainedEscape', { organ: _organ(t) });
         break;
       }
 
@@ -493,12 +493,12 @@ class StealthGame {
           const removed = this.hand.splice(handIdx, 1)[0];
           this.deck.discardCard(removed);
           tissue = removed.id.replace('antibody-escape-', '');
-          text = `Mutation - lost Antibody Escape (${_capitalize(tissue)})`;
+          text = I18N.t('mutation.lostEscape', { organ: _organ(tissue) });
         } else {
           const t = this.activeTissues.find(t => this.boards[t].cells.some(row => row.some(c => c.escapeImmune > 0)));
           this.boards[t].clearEscapeImmunity();
           tissue = t;
-          text = `Mutation - lost Antibody Escape (${_capitalize(t)})`;
+          text = I18N.t('mutation.lostEscape', { organ: _organ(t) });
         }
         break;
       }
@@ -512,7 +512,7 @@ class StealthGame {
           const discarded = this.hand.splice(STEALTH_CONFIG.CARDS.HAND_LIMIT);
           discarded.forEach(c => this.deck.discardCard(c));
         }
-        text = 'Mutation - gained Latency';
+        text = I18N.t('mutation.gainedLatency');
         break;
       }
 
@@ -524,7 +524,7 @@ class StealthGame {
         const t = this._pickMutationTarget(this.activeTissues);
         this.activeTissues = this.activeTissues.filter(x => x !== t);
         tissue = t;
-        text = `Mutation - lost Tropism (${_capitalize(t)})`;
+        text = I18N.t('mutation.lostTropism', { organ: _organ(t) });
         break;
       }
 
@@ -535,9 +535,9 @@ class StealthGame {
           const t = this._pickMutationTarget(candidates);
           this.boards[t].clearDormant();
           tissue = t;
-          text = 'Mutation - lost Latency';
+          text = I18N.t('mutation.lostLatency');
         } else {
-          text = 'Mutation - latency loss failed - no dormant cells';
+          text = I18N.t('mutation.lostLatencyNone');
         }
         break;
       }
@@ -553,7 +553,7 @@ class StealthGame {
         this.activeTissues.push(t);
         this.tissuesReached.add(t);
         tissue = t;
-        text = `Mutation - gained Tropism (${_capitalize(t)})`;
+        text = I18N.t('mutation.gainedTropism', { organ: _organ(t) });
         break;
       }
 
@@ -568,7 +568,7 @@ class StealthGame {
           const discarded = this.hand.splice(STEALTH_CONFIG.CARDS.HAND_LIMIT);
           discarded.forEach(c => this.deck.discardCard(c));
         }
-        text = `Mutation - gained Cytokine Neutralisation (${_capitalize(color)})`;
+        text = I18N.t('mutation.gainedNeutralise', { colour: _colour(color) });
         break;
       }
     }
@@ -720,7 +720,7 @@ class StealthGame {
     // Tell the platform page the result (win/loss analytics —
     // recordGameResult(), index.html). Sent here because this runs once.
     if (window.self !== window.top) {
-      window.parent.postMessage({ type: 'iq_game_result', win: this.state === 'won', score: this.score }, '*');
+      postToPlatform({ type: 'iq_game_result', win: this.state === 'won', score: this.score });
     }
   }
 
@@ -823,6 +823,7 @@ class StealthGame {
   }
 
   // Newest-first text log (last 30 entries).
+  // Developer log (not shown to players), so it stays in English.
   _addLog(msg) {
     this.log.unshift(`T${this.turn}: ${msg}`);
     if (this.log.length > 30) this.log.pop();

@@ -99,150 +99,150 @@ function spikeImageUrl(mood = 'happy') {
 //           instead of a button; Spike adds what to select.
 const TUTORIAL_BEATS = {
   '1:virus_growth:start': [
-    { mood: 'ninja', text: 'Hi, I’m <b>Spike</b>! In this practice mission you play as me as we try to sneak past the immune system.',
-      bio: 'One virus particle is called a <b>virion</b>. The points on my surface are <b>spike proteins</b>. Real viruses such as flu and SARS-CoV-2 have them too and use them to get into cells.' },
-    { text: 'These are three organs of the body: the <b>liver</b>, <b>lung</b> and <b>intestine</b>. Every square is a cell.', hl: ['#boards-wrap'],
-      bio: 'A virus can’t copy itself. It has to get inside a living cell and use the cell’s machinery to make new virus particles.' },
-    { mood: 'thinking', text: 'Our mission: infect one cell in the <b>bottom row</b> of any organ. I lose if the immune system clears all my infected cells, or boxes me in so I can’t spread.',
+    { mood: 'ninja', text: I18N.t('tut.T1-1'),
+      bio: I18N.t('tut.T1-1.bio') },
+    { text: I18N.t('tut.T1-2'), hl: ['#boards-wrap'],
+      bio: I18N.t('tut.T1-2.bio') },
+    { mood: 'thinking', text: I18N.t('tut.T1-3'),
       hl: [{ row: ['lung', 9] }, { row: ['liver', 9] }, { row: ['intestine', 9] }] },
-    { mood: 'evil', text: 'For now I can only infect the lung. That’s my <b>tropism</b>: the tissues a virus can infect. Grey tissues are off-limits… for now!',
+    { mood: 'evil', text: I18N.t('tut.T1-4'),
       hl: [{ board: 'lung' }, { card: 'lung-tropism', in: '#virus-banner-top' }],
-      bio: 'Spike proteins work like keys. A virus can only get into cells that have the matching lock (a <b>receptor</b>) on their surface.' },
-    { mood: 'excited', text: 'This is me. <b>Replication speed</b> is how fast I copy myself: the higher it is, the more I spread each turn. <b>Mutation rate</b> is how often changes are made when I copy myself.',
+      bio: I18N.t('tut.T1-4.bio') },
+    { mood: 'excited', text: I18N.t('tut.T1-5'),
       hl: ['#virus-info-panel'] },
-    { mood: 'thinking', text: 'Every turn has five steps. The first three happen by themselves: <b>Virus Spread</b>, <b>Immune Response</b> and <b>Mutation</b>. Then it’s your turn to <b>Pick Cards</b> and <b>Play Cards</b>.',
+    { mood: 'thinking', text: I18N.t('tut.T1-6'),
       hl: ['#phase-col'] },
-    { mood: 'happy', text: 'Everything that happens is written in the <b>mission log</b>. Select it to open or close it. Ready? Watch me spread!',
-      hl: ['#narration-col'], next: 'Start' },
+    { mood: 'happy', text: I18N.t('tut.T1-7'),
+      hl: ['#narration-col'], next: I18N.t('tut.btn.start') },
   ],
   '1:virus_growth:end': [
-    { mood: 'ninja', text: 'That’s <b>Virus Spread</b>: my infected cells infect healthy cells below and beside them. Spreading down is most likely, and down is where the bottom row is!' },
+    { mood: 'ninja', text: I18N.t('tut.T1-8') },
   ],
   '1:immune_response:start': [
-    { mood: 'worried', text: 'Uh-oh, the immune system has noticed me. The cards it plays appear in the <b>Immune System</b> banner.', hl: ['#immune-banner'] },
+    { mood: 'worried', text: I18N.t('tut.T1-9'), hl: ['#immune-banner'] },
   ],
   '1:immune_response:end': [
-    { mood: 'thinking', text: '<b>NK Cell</b> cleared one of my infected cells.', hl: [{ card: 'immune-nkcell', in: '#immune-banner' }],
-      bio: '<b>Natural Killer (NK) cells</b> are part of the body’s first-response team. They destroy cells that look stressed or infected.' },
-    { mood: 'worried', text: '<b>Cytokines</b> shields healthy cells so I can’t infect them for a few turns. <b>Blue</b> shields 1 cell, <b>Orange</b> a cross of 5 and <b>Red</b> a block of 9.',
+    { mood: 'thinking', text: I18N.t('tut.T1-10'), hl: [{ card: 'immune-nkcell', in: '#immune-banner' }],
+      bio: I18N.t('tut.T1-10.bio') },
+    { mood: 'worried', text: I18N.t('tut.T1-11'),
       hl: [{ card: 'immune-cytokine-blue', in: '#immune-banner' }, { cells: ['lung', 'cytokine-blue'] }],
-      bio: '<b>Cytokines</b> are messengers and chemical alarm signals. Infected cells release them to warn their neighbours and call in immune cells.' },
-    { mood: 'wink', text: 'Tip: select <b>ⓘ</b> on any card to read what it does and the real biology behind it.' },
+      bio: I18N.t('tut.T1-11.bio') },
+    { mood: 'wink', text: I18N.t('tut.T1-12') },
   ],
   '1:mutation:end': [
-    { mood: 'thinking', text: '<b>Mutation</b>: each time I copy myself, mistakes creep into my genes (blueprint for how to copy). Some help me, some don’t. No mutation this time.',
+    { mood: 'thinking', text: I18N.t('tut.T1-13'),
       hl: [{ phase: 'mutation' }],
-      bio: 'Viruses with genes made of RNA, like influenza virus, make lots of copying mistakes, so they mutate quickly. Other viruses, particularly if they have genes made of DNA, have proofreading to reduce these mistakes.' },
+      bio: I18N.t('tut.T1-13.bio') },
   ],
   '1:cards': [
-    { mood: 'excited', act: true, text: 'Your turn! You’re offered 3 cards and keep 2. Let’s pick <b>Vertical Spread</b> and <b>Horizontal Spread</b>.' },
-    { text: 'The cards you keep go into your hand, down here.', hl: ['#hand-panel'] },
-    { act: true, mood: 'ninja', text: 'Play <b>Vertical Spread</b>. It infects a healthy cell right below one of my infected cells.' },
-    { act: true, mood: 'wink', text: 'Nice! You don’t have to play every card. Keep Horizontal Spread for later.' },
+    { mood: 'excited', act: true, text: I18N.t('tut.T1-14') },
+    { text: I18N.t('tut.T1-15'), hl: ['#hand-panel'] },
+    { act: true, mood: 'ninja', text: I18N.t('tut.T1-16') },
+    { act: true, mood: 'wink', text: I18N.t('tut.T1-17') },
   ],
   '2:immune_response:end': [
-    { mood: 'worried', text: '<b>Antibody</b> shields a whole row of cells, and it doesn’t wear off!',
+    { mood: 'worried', text: I18N.t('tut.T2-1'),
       hl: [{ card: 'immune-antibody-lung', in: '#immune-banner' }, { cells: ['lung', 'state-immune:not(.cytokine-blue):not(.cytokine-orange):not(.cytokine-red)'] }],
-      bio: '<b>Antibodies</b> are Y-shaped proteins made by B cells. They stick to a virus’s surface proteins and stop it getting into cells.' },
-    { mood: 'thinking', text: 'And an <b>Orange Cytokine</b>: a cross of 5 shielded cells.', hl: [{ cells: ['lung', 'cytokine-orange'] }] },
+      bio: I18N.t('tut.T2-1.bio') },
+    { mood: 'thinking', text: I18N.t('tut.T2-2'), hl: [{ cells: ['lung', 'cytokine-orange'] }] },
   ],
   '2:mutation:end': [
-    { mood: 'excited', text: 'A lucky mutation! I gained <b>Tropism</b> for the liver, so now I can infect it too.', hl: [{ board: 'liver' }],
-      bio: 'A small change in a spike protein (key) can let a virus fit a new receptor (lock), so it can infect new kinds of cells.' },
+    { mood: 'excited', text: I18N.t('tut.T2-3'), hl: [{ board: 'liver' }],
+      bio: I18N.t('tut.T2-3.bio') },
   ],
   '2:cards': [
-    { act: true, text: 'Keep <b>Antibody Escape: Lung</b> and <b>Replication Boost</b>.' },
-    { act: true, mood: 'evil', text: 'That antibody row is in my way! <b>Antibody Escape: Lung</b> removes every antibody in the lung.',
-      bio: 'By changing the shape of its surface proteins, a virus can stop antibodies from recognising it. Influenza virus does this so often that the flu vaccine is updated every year.' },
-    { act: true, mood: 'excited', text: '<b>Replication Boost</b> adds +1 to my replication speed for the next Virus Spread. Watch the speed go up.',
-      bio: 'Copying faster makes more virus, but also more copying mistakes (mutations).' },
-    { act: true, text: 'Keep Horizontal Spread for later.' },
+    { act: true, text: I18N.t('tut.T2-4') },
+    { act: true, mood: 'evil', text: I18N.t('tut.T2-5'),
+      bio: I18N.t('tut.T2-5.bio') },
+    { act: true, mood: 'excited', text: I18N.t('tut.T2-6'),
+      bio: I18N.t('tut.T2-6.bio') },
+    { act: true, text: I18N.t('tut.T2-7') },
   ],
   '3:virus_growth:end': [
-    { mood: 'excited', text: 'The boost helped me spread two rows further!' },
+    { mood: 'excited', text: I18N.t('tut.T3-1') },
   ],
   '3:immune_response:end': [
-    { mood: 'worried', text: 'Ouch! A <b>T Cell</b> cleared a whole row of my infected cells.', hl: [{ card: 'immune-tcell-lung', in: '#immune-banner' }],
-      bio: 'Cells show bits of the proteins inside them on their surface, on molecules called <b>MHC class I</b>. <b>T cells</b> check these and destroy cells that show signs of a virus.' },
-    { mood: 'worried', text: '<b>Antiviral</b> lowered my replication speed by 1. For good!', hl: [{ card: 'immune-antiviral', in: '#immune-banner' }, '#virus-info-panel-speed'],
-      bio: 'Antiviral medicines block a step a virus needs to copy itself, so the infection spreads more slowly or not at all.' },
+    { mood: 'worried', text: I18N.t('tut.T3-2'), hl: [{ card: 'immune-tcell-lung', in: '#immune-banner' }],
+      bio: I18N.t('tut.T3-2.bio') },
+    { mood: 'worried', text: I18N.t('tut.T3-3'), hl: [{ card: 'immune-antiviral', in: '#immune-banner' }, '#virus-info-panel-speed'],
+      bio: I18N.t('tut.T3-3.bio') },
   ],
   '3:mutation:end': [
-    { mood: 'excited', text: 'Another mutation: I gained a <b>Cytokine Neutralisation (Orange)</b> card. It went straight into my hand.' },
+    { mood: 'excited', text: I18N.t('tut.T3-4') },
   ],
   '3:cards': [
-    { act: true, text: 'Keep <b>T-Cell Evasion: Lung</b> and <b>Latency</b>.' },
-    { act: true, mood: 'ninja', text: 'Let’s get rid of that orange shield. <b>Cytokine Neutralisation (Orange)</b> removes a whole orange block.',
-      bio: 'Some viruses make proteins that mop up cytokines, so the alarm signal never reaches the neighbouring cells.' },
-    { act: true, mood: 'thinking', text: 'T cells could be back. <b>T-Cell Evasion: Lung</b> cancels the next T Cell the immune system plays in the lung.',
-      bio: 'Some viruses hide the MHC class I “windows” on infected cells, so T cells can’t see that the cell is infected.' },
-    { act: true, text: 'Keep Latency for next turn.' },
+    { act: true, text: I18N.t('tut.T3-5') },
+    { act: true, mood: 'ninja', text: I18N.t('tut.T3-6'),
+      bio: I18N.t('tut.T3-6.bio') },
+    { act: true, mood: 'thinking', text: I18N.t('tut.T3-7'),
+      bio: I18N.t('tut.T3-7.bio') },
+    { act: true, text: I18N.t('tut.T3-8') },
   ],
   '4:immune_response:end': [
-    { mood: 'ninja', text: 'See? The immune system tried a T Cell in the lung, but my T-Cell Evasion cancelled it! The immune system played a <b>Red Cytokine</b>: a block of 9.',
+    { mood: 'ninja', text: I18N.t('tut.T4-1'),
       hl: [{ cells: ['lung', 'cytokine-red'] }] },
   ],
   '4:mutation:end': [
-    { mood: 'excited', text: 'My replication speed went up by 1. Not every mutation is good, though: I could also lose speed, cards or even a tissue tropism.', hl: ['#virus-info-panel-speed'] },
+    { mood: 'excited', text: I18N.t('tut.T4-2'), hl: ['#virus-info-panel-speed'] },
   ],
   '4:cards': [
-    { act: true, text: 'Keep <b>Activate Tregs</b> and <b>Vertical Spread</b>.' },
-    { act: true, mood: 'evil', text: '<b>Latency</b> hides a sleeping (dormant) virus in a cell. The immune system can’t see it. Two turns later it wakes up and becomes infected.',
-      bio: 'Some viruses, like herpes viruses, can hide quietly inside cells for months or even years and wake up later.' },
-    { act: true, text: '<b>Horizontal Spread</b> infects a healthy cell next to one of my infected cells. Let’s use it in the liver.' },
-    { act: true, mood: 'evil', text: '<b>Activate Tregs</b>: next turn the immune system can play only 1 card.',
-      bio: '<b>Regulatory T cells (Tregs)</b> are the immune system’s brakes. They stop it overreacting. Some viruses press that brake to weaken the attack.' },
-    { act: true, text: 'Done for this turn.' },
+    { act: true, text: I18N.t('tut.T4-3') },
+    { act: true, mood: 'evil', text: I18N.t('tut.T4-4'),
+      bio: I18N.t('tut.T4-4.bio') },
+    { act: true, text: I18N.t('tut.T4-5') },
+    { act: true, mood: 'evil', text: I18N.t('tut.T4-6'),
+      bio: I18N.t('tut.T4-6.bio') },
+    { act: true, text: I18N.t('tut.T4-7') },
   ],
   '5:virus_growth:end': [
-    { mood: 'ninja', text: '<b>Spillover!</b> The lung and liver sit side by side. Where my infection touches the edge, it can cross into the next tissue, if I have tropism for it.',
+    { mood: 'ninja', text: I18N.t('tut.T5-1'),
       hl: [{ cell: ['liver', 4, 4] }, { cell: ['lung', 0, 4] }] },
   ],
   '5:immune_response:end': [
-    { mood: 'wink', text: 'Thanks to Tregs, the immune system could play only 1 card: a T Cell. The others had to wait, including <b>DNA/RNA Sensing</b>, which could have found my sleeping virus!' },
+    { mood: 'wink', text: I18N.t('tut.T5-2') },
   ],
   '5:cards': [
-    { act: true, text: 'Keep <b>Replication Boost</b> and <b>Horizontal Spread</b>.' },
-    { act: true, mood: 'evil', text: 'Play <b>Vertical Spread</b> in the liver.' },
-    { act: true, text: 'Keep the other two cards.' },
+    { act: true, text: I18N.t('tut.T5-3') },
+    { act: true, mood: 'evil', text: I18N.t('tut.T5-4') },
+    { act: true, text: I18N.t('tut.T5-5') },
   ],
   '6:virus_growth:end': [
-    { mood: 'ninja', text: 'My Latency cell woke up and is now infected, deep behind the immune system’s shields!', hl: [{ cell: ['lung', 1, 6] }] },
+    { mood: 'ninja', text: I18N.t('tut.T6-1'), hl: [{ cell: ['lung', 1, 6] }] },
   ],
   '6:immune_response:end': [
-    { mood: 'worried', text: '<b>Protein-based Vaccine</b>: my replication speed drops by 2 for 3 turns, and the immune system gets a free Antibody card for later.',
+    { mood: 'worried', text: I18N.t('tut.T6-2'),
       hl: [{ card: 'vaccine-protein', in: '#immune-banner' }, '#virus-info-panel-speed'],
-      bio: 'A protein vaccine contains a harmless piece of a virus’s protein. The immune system learns to recognise it so it is ready if the real virus turns up.' },
+      bio: I18N.t('tut.T6-2.bio') },
   ],
   '6:cards': [
-    { act: true, text: 'Keep <b>Vertical Spread</b> and <b>Activate Tregs</b>.' },
-    { act: true, mood: 'thinking', text: 'With 3 or more cards in hand you can trade 3 of them for 1 card of your choice. Let’s trade for another <b>Latency</b>.' },
-    { act: true, text: 'Hide the new Latency in the lung.' },
-    { act: true, text: 'Keep Vertical Spread for next turn.' },
+    { act: true, text: I18N.t('tut.T6-3') },
+    { act: true, mood: 'thinking', text: I18N.t('tut.T6-4') },
+    { act: true, text: I18N.t('tut.T6-5') },
+    { act: true, text: I18N.t('tut.T6-6') },
   ],
   '7:immune_response:end': [
-    { mood: 'worried', text: 'The immune system is going all out! <b>mRNA Vaccine</b> powers up T Cells and Cytokines for 3 turns. A powered-up T Cell clears 2 rows: it just did that in the liver.',
+    { mood: 'worried', text: I18N.t('tut.T7-1'),
       hl: [{ card: 'vaccine-mrna', in: '#immune-banner' }],
-      bio: 'An mRNA vaccine gives cells temporary instructions to make one harmless virus protein, which trains the immune system to recognise the real virus.' },
-    { mood: 'thinking', text: 'The vaccine’s free <b>Antibody</b> shielded the bottom row of the lung.', hl: [{ row: ['lung', 9] }] },
-    { mood: 'worried', text: 'And <b>DNA/RNA Sensing</b> found my hidden Latency cell and cleared it. Sleeping viruses aren’t always safe!',
+      bio: I18N.t('tut.T7-1.bio') },
+    { mood: 'thinking', text: I18N.t('tut.T7-2'), hl: [{ row: ['lung', 9] }] },
+    { mood: 'worried', text: I18N.t('tut.T7-3'),
       hl: [{ card: 'immune-sensing', in: '#immune-banner' }],
-      bio: 'Cells have sensors that spot virus DNA or RNA in places it shouldn’t be, and raise the alarm.' },
+      bio: I18N.t('tut.T7-3.bio') },
   ],
   '7:cards': [
-    { act: true, mood: 'ninja', text: 'One last push! Keep <b>Antibody Escape: Lung</b> and <b>Replication Boost</b>.' },
-    { act: true, text: 'Break through that bottom-row antibody shield.' },
-    { act: true, text: 'Boost my replication speed for the next spread.' },
-    { act: true, text: 'And spread down in the lung.' },
-    { act: true, text: 'No cards left, so the turn ends by itself. Fingers crossed!' },
+    { act: true, mood: 'ninja', text: I18N.t('tut.T7-4') },
+    { act: true, text: I18N.t('tut.T7-5') },
+    { act: true, text: I18N.t('tut.T7-6') },
+    { act: true, text: I18N.t('tut.T7-7') },
+    { act: true, text: I18N.t('tut.T7-8') },
   ],
   'end': [
-    { mood: 'excited', text: 'We did it! I reached the bottom row. <b>Mission complete!</b>' },
-    { mood: 'wink', text: 'You’ve now seen every card in the game. In a real mission the cards are random and the immune system plays to win. Choose a virus and try it for real. Good luck!', next: 'Finish' },
+    { mood: 'excited', text: I18N.t('tut.END-1') },
+    { mood: 'wink', text: I18N.t('tut.END-2'), next: I18N.t('tut.btn.finish') },
   ],
   // Only if something unexpected ends the practice early.
   'end-lost': [
-    { mood: 'worried', text: 'Oh no, the immune system won this time! Select ‘Real Mission’ to choose a virus, or start the tutorial again from the select screen.', next: 'OK' },
+    { mood: 'worried', text: I18N.t('tut.END-3'), next: I18N.t('tut.btn.ok') },
   ],
 };
 
@@ -290,15 +290,15 @@ class TutorialGuide {
     el.innerHTML = `
       <div class="tut-avatar" id="tut-avatar"></div>
       <div class="tut-bubble">
-        <div class="tut-head"><span class="tut-name">Spike</span>
-          <button class="tut-exit" onclick="leaveTutorial()" title="Leave the tutorial" aria-label="Leave the tutorial">✕</button></div>
+        <div class="tut-head"><span class="tut-name">${I18N.t('tut.spike')}</span>
+          <button class="tut-exit" onclick="leaveTutorial()" title="${I18N.t('tut.leaveTitle')}" aria-label="${I18N.t('tut.leaveTitle')}">✕</button></div>
         <div class="tut-text" id="tut-text"></div>
         <div class="tut-bio" id="tut-bio"></div>
         <div class="tut-todo" id="tut-todo"></div>
-        <div class="tut-actions"><button class="tut-next" id="tut-next" onclick="activeTutorial && activeTutorial.next()">Next →</button></div>
-        <div class="tut-leave"><span>Leave the tutorial?</span>
-          <button class="tut-next" onclick="exitMission()">Leave</button>
-          <button class="tut-next tut-stay" onclick="activeTutorial && activeTutorial.askLeave(false)">Stay</button></div>
+        <div class="tut-actions"><button class="tut-next" id="tut-next" onclick="activeTutorial && activeTutorial.next()">${I18N.t('tour.next')}</button></div>
+        <div class="tut-leave"><span>${I18N.t('tutorial.leaveQuestion')}</span>
+          <button class="tut-next" onclick="exitMission()">${I18N.t('tut.leave')}</button>
+          <button class="tut-next tut-stay" onclick="activeTutorial && activeTutorial.askLeave(false)">${I18N.t('tut.stay')}</button></div>
       </div>`;
     document.body.appendChild(el);
     this.el = el;
@@ -351,12 +351,12 @@ class TutorialGuide {
     this._setMood(step.mood || 'happy');
     document.getElementById('tut-text').innerHTML = step.text;
     const bio = document.getElementById('tut-bio');
-    bio.innerHTML = step.bio ? `<span class="tut-bio-label">Real biology</span>${step.bio}` : '';
+    bio.innerHTML = step.bio ? `<span class="tut-bio-label">${I18N.t('tut.realBiology')}</span>${step.bio}` : '';
     bio.style.display = step.bio ? '' : 'none';
     // Moves continue by themselves; everything else has a button.
     const nextBtn = document.getElementById('tut-next');
     nextBtn.parentElement.style.display = step.act ? 'none' : '';
-    nextBtn.textContent = (step.next || 'Next') + ' →';
+    nextBtn.textContent = step.next || I18N.t('tour.next');
     this.el.classList.remove('hidden', 'leaving', 'nudge');
     // Replay the pop-in for each new step.
     this.el.classList.remove('pop'); void this.el.offsetWidth; this.el.classList.add('pop');
@@ -490,51 +490,57 @@ class TutorialGuide {
     const a = this.expected();
     if (!a) return { targets: [], text: '' };
     const name = id => STEALTH_CARD_DEFS[id]?.name || id;
-    const list = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+    const list = names => names.length > 1
+      ? I18N.t('common.listAnd', { first: names.slice(0, -1).join(I18N.t('common.listSeparator')), last: names[names.length - 1] })
+      : names[0];
 
     if (a.pick) {
       const overlay = document.getElementById('draft-popup-overlay');
-      if (!overlay.classList.contains('open')) return { targets: ['#pick-cards-btn'], text: 'Select ‘Pick Cards’.' };
+      if (!overlay.classList.contains('open')) return { targets: ['#pick-cards-btn'], text: I18N.t('tutHint.pickCards') };
       const picked = JSON.parse(overlay.dataset.picked || '[]').map(i => activeGame.currentOffer[i]?.id);
       const left = a.pick.filter(id => !picked.includes(id));
-      if (!left.length) return { targets: ['#draft-confirm'], text: 'Select ‘Select’.' };
-      return { targets: left.map(id => ({ card: id, in: '#draft-cards' })), text: `Select ${list(left.map(name))}.` };
+      if (!left.length) return { targets: ['#draft-confirm'], text: I18N.t('tutHint.confirmPick') };
+      return { targets: left.map(id => ({ card: id, in: '#draft-cards' })), text: I18N.t('tutHint.selectCards', { cards: list(left.map(name)) }) };
     }
     if (a.play) {
       const selected = selectedHandIndex !== null ? activeGame.hand[selectedHandIndex] : null;
       if (!selected || selected.id !== a.play) {
-        const where = a.block ? `, then an ${a.block} shielded cell` : a.col !== undefined ? ', then the highlighted cell' : a.tissue ? `, then the ${a.tissue}` : '';
         // A fixed target cell is marked from the start, so "the highlighted
         // cell" is already visible.
         const targets = [{ card: a.play, in: '#hand-cards' }];
         if (a.col !== undefined) targets.push({ cell: [a.tissue, a.col, a.row] });
-        return { targets, text: `Select ${name(a.play)}${where}.` };
+        const card = name(a.play);
+        const text = a.block ? I18N.t('tutHint.playThenBlock', { card, colour: I18N.t('colour.' + a.block + '.mid') })
+          : a.col !== undefined ? I18N.t('tutHint.playThenCell', { card })
+          : a.tissue ? I18N.t('tutHint.playThenTissue', { card, organ: I18N.t('organ.' + a.tissue + '.mid') })
+          : I18N.t('tutHint.play', { card });
+        return { targets, text };
       }
-      if (a.block) return { targets: [{ cells: [a.tissue, `cytokine-${a.block}`] }], text: `Now select one of the ${a.block} shielded cells.` };
-      if (a.col !== undefined) return { targets: [{ cell: [a.tissue, a.col, a.row] }], text: 'Now select the highlighted cell.' };
-      return { targets: [{ board: a.tissue }], text: `Now select the ${a.tissue}.` };
+      if (a.block) return { targets: [{ cells: [a.tissue, `cytokine-${a.block}`] }], text: I18N.t('tutHint.selectBlock', { colour: I18N.t('colour.' + a.block + '.mid') }) };
+      if (a.col !== undefined) return { targets: [{ cell: [a.tissue, a.col, a.row] }], text: I18N.t('tutHint.selectCell') };
+      return { targets: [{ board: a.tissue }], text: I18N.t('tutHint.selectTissue', { organ: I18N.t('organ.' + a.tissue + '.mid') }) };
     }
     if (a.trade) {
       const open = document.getElementById('trade-popup-overlay').classList.contains('open');
-      if (!open) return { targets: ['#trade-btn'], text: 'Select ‘Trade 3▸1’.' };
+      if (!open) return { targets: ['#trade-btn'], text: I18N.t('tutHint.openTrade') };
       const givenIds = tradeGiveSelected.map(i => activeGame.hand[i].id);
       const toGive = [...a.trade.give];
       givenIds.forEach(id => { const k = toGive.indexOf(id); if (k !== -1) toGive.splice(k, 1); });
       if (toGive.length) {
-        if (tradeActiveTab !== 'give') return { targets: ['#trade-tab-give'], text: 'Open the first tab.' };
+        if (tradeActiveTab !== 'give') return { targets: ['#trade-tab-give'], text: I18N.t('tutHint.firstTab') };
         const targets = [];
         activeGame.hand.forEach((c, i) => {
           if (toGive.includes(c.id) && !tradeGiveSelected.includes(i)) targets.push(`#trade-give-${i}`);
         });
-        return { targets, text: `Give ${list(toGive.map(name))}.` };
+        return { targets, text: I18N.t('tutHint.give', { cards: list(toGive.map(name)) }) };
       }
       if (tradeReceiveSelected !== a.trade.receive) {
-        if (tradeActiveTab !== 'receive') return { targets: ['#trade-tab-receive'], text: 'Open the second tab.' };
-        return { targets: [`#trade-receive-${a.trade.receive}`], text: `Choose ${name(a.trade.receive)} to receive.` };
+        if (tradeActiveTab !== 'receive') return { targets: ['#trade-tab-receive'], text: I18N.t('tutHint.secondTab') };
+        return { targets: [`#trade-receive-${a.trade.receive}`], text: I18N.t('tutHint.receive', { card: name(a.trade.receive) }) };
       }
-      return { targets: ['#trade-confirm'], text: 'Select ‘Trade’.' };
+      return { targets: ['#trade-confirm'], text: I18N.t('tutHint.confirmTrade') };
     }
-    if (a.end) return { targets: ['#end-turn-btn'], text: 'Select ‘End Turn’.' };
+    if (a.end) return { targets: ['#end-turn-btn'], text: I18N.t('tutHint.endTurn') };
     return { targets: [], text: '' };
   }
 

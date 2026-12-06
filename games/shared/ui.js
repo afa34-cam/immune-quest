@@ -10,6 +10,8 @@
 //    5. Menu — simple (games; built here), star rating, and the
 //       settings / share / feedback actions
 //    6. Utility
+//
+//  Words come from t() (lib/i18n.js, loaded first by every page).
 // ════════════════════════════════════════════════════════════════════════════════
 
 // Remembers config.fullscreenIconOnly so later fullscreen-state updates
@@ -21,15 +23,14 @@ let _fullscreenIconOnly = false;
 // ════════════════════════════════════════════════════════════════════════════════
 const DEFAULT_CONFIG = {
   // Branding
-  gameTitle: 'IMMUNE QUEST',
-  gameLogo: 'IMMUNE<span>QUEST</span>',
+  gameLogo: I18N.logo('app.name'),
   gameLogoColor: 'var(--accent)',
   gameLogoSpanColor: 'var(--accent2)',
   gameAccentColor: 'var(--stealth)',
   
   // Header
   showBackLink: false,
-  backLinkText: '← BACK',
+  backLinkText: t('header.back'),
   backLinkHref: '#',
   
   // Menu
@@ -94,10 +95,10 @@ function renderHeader(config) {
 
   let helpHtml = '', menuHtml = '', restartHtml = '', fullscreenHtml = '';
   if(config.showHelpButton) {
-    helpHtml = `<button class="help-btn" id="help-trigger" onclick="openHelp && openHelp()" title="Tutorial">?</button>`;
+    helpHtml = `<button class="help-btn" id="help-trigger" onclick="openHelp && openHelp()" title="${t('header.tutorial')}">?</button>`;
   }
   if(config.showMenuButton) {
-    menuHtml = `<button class="menu-btn" id="menu-trigger" onclick="openMenu()"><span class="hdr-icon">☰</span> MENU</button>`;
+    menuHtml = `<button class="menu-btn" id="menu-trigger" onclick="openMenu()"><span class="hdr-icon">☰</span> ${t('header.menu')}</button>`;
   }
   // Standalone: no button where the browser has no Fullscreen API (e.g.
   // iPhone Safari). Embedded: the platform handles fullscreen.
@@ -108,16 +109,18 @@ function renderHeader(config) {
   if(config.showFullscreenButton && fullscreenSupported) {
     _fullscreenIconOnly = !!config.fullscreenIconOnly;
     fullscreenHtml = _fullscreenIconOnly
-      ? `<button class="menu-btn icon-only" id="fullscreen-trigger" onclick="toggleGameFullscreen()" title="Fullscreen"><span class="hdr-icon">⛶</span></button>`
-      : `<button class="menu-btn" id="fullscreen-trigger" onclick="toggleGameFullscreen()" title="Fullscreen"><span class="hdr-icon">⛶</span> FULLSCREEN</button>`;
+      ? `<button class="menu-btn icon-only" id="fullscreen-trigger" onclick="toggleGameFullscreen()" title="${t('header.fullscreenTitle')}"><span class="hdr-icon">⛶</span></button>`
+      : `<button class="menu-btn" id="fullscreen-trigger" onclick="toggleGameFullscreen()" title="${t('header.fullscreenTitle')}"><span class="hdr-icon">⛶</span> ${t('header.fullscreen')}</button>`;
   }
   // Restart (games with a restartMission() — Stealth). The page decides
   // when it's visible (Stealth: in a mission only).
   if(config.showRestartButton) {
-    restartHtml = `<button class="menu-btn icon-only" id="restart-trigger" onclick="restartMission()" title="Restart mission" aria-label="Restart mission"><span class="hdr-icon">↺</span></button>`;
+    restartHtml = `<button class="menu-btn icon-only" id="restart-trigger" onclick="restartMission()" title="${t('header.restart')}" aria-label="${t('header.restart')}"><span class="hdr-icon">↺</span></button>`;
   }
-  // Same order on every page of the platform: MENU, ?, (Restart,) Fullscreen.
-  const headerRightContent = menuHtml + helpHtml + restartHtml + fullscreenHtml;
+  // Language flag (only once a second language is finished).
+  const langHtml = I18N.flagButtonHtml();
+  // Same order on every page of the platform: (flag,) MENU, ?, (Restart,) Fullscreen.
+  const headerRightContent = langHtml + menuHtml + helpHtml + restartHtml + fullscreenHtml;
 
   const headerHtml = `
     <div class="logo-wrap">
@@ -151,7 +154,7 @@ function createHeaderOuter() {
 // link when embedded, since the hub (not the iframe) owns the modal.
 function exitEmbeddedGame() {
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_close_game' }, '*');
+    postToPlatform({ type: 'iq_close_game' });
   }
 }
 
@@ -180,6 +183,14 @@ function isFromPlatform(e) {
     && (e.origin === location.origin || (location.protocol === 'file:' && e.origin === 'null'));
 }
 
+// Messages to the platform go only to our own site, so a site that frames
+// the game can't read them (feedback text, results). Local files have no
+// origin to name, so there it has to be '*'.
+const OWN_ORIGIN = location.protocol === 'file:' ? '*' : location.origin;
+function postToPlatform(message) {
+  window.parent.postMessage(message, OWN_ORIGIN);
+}
+
 // Safe-area inset (home indicator) reported by the platform page while
 // embedded — env() is always 0 inside an iframe. Stored as --safe-bottom so
 // a game can keep its own content clear of it; layouts re-fit on change.
@@ -195,7 +206,7 @@ if (window.self !== window.top) {
 // fullscreen target). Standalone: toggle this page.
 function toggleGameFullscreen() {
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_toggle_fullscreen' }, '*');
+    postToPlatform({ type: 'iq_toggle_fullscreen' });
     return;
   }
   if (document.fullscreenElement || document.webkitFullscreenElement) {
@@ -216,7 +227,7 @@ function setFullscreenButtonLabel(isFullscreen) {
   btn.classList.toggle('is-fullscreen', isFullscreen);
   btn.innerHTML = _fullscreenIconOnly
     ? `<span class="hdr-icon">${icon}</span>`
-    : `<span class="hdr-icon">${icon}</span> ${isFullscreen ? 'EXIT FULLSCREEN' : 'FULLSCREEN'}`;
+    : `<span class="hdr-icon">${icon}</span> ${isFullscreen ? t('header.exitFullscreen') : t('header.fullscreen')}`;
 }
 
 if (window.self !== window.top) {
@@ -309,42 +320,42 @@ function setupSimpleMenu(config) {
   modal.innerHTML = `
     <div class="modal" style="max-width:40rem;">
       <div class="modal-header">
-        <div class="modal-title">Menu</div>
-        <button class="modal-close" onclick="closeMenu()">✕</button>
+        <div class="modal-title">${t('menu.title')}</div>
+        <button class="modal-close" onclick="closeMenu()" aria-label="${t('common.close')}">✕</button>
       </div>
       <div class="modal-tabs">
-        <div class="modal-tab active" onclick="switchGameTab('about')">About</div>
-        <div class="modal-tab" onclick="switchGameTab('settings')">Settings</div>
-        <div class="modal-tab" onclick="switchGameTab('share')">Share</div>
-        <div class="modal-tab" onclick="switchGameTab('feedback')">Feedback</div>
+        <div class="modal-tab active" onclick="switchGameTab('about')">${t('menu.about')}</div>
+        <div class="modal-tab" onclick="switchGameTab('settings')">${t('menu.settings')}</div>
+        <div class="modal-tab" onclick="switchGameTab('share')">${t('menu.share')}</div>
+        <div class="modal-tab" onclick="switchGameTab('feedback')">${t('menu.feedback')}</div>
       </div>
       <div class="modal-body">
 
         <div class="modal-tab-content active" id="gtab-about">
           <div class="modal-section">
-            <div class="modal-section-title">Immune Quest</div>
+            <div class="modal-section-title">${t('app.name')}</div>
             <div class="about-text">
-              Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
-              <span style="color:var(--muted)">© Version 0.27 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+              ${t('about.text')}<br><br>
+              <span style="color:var(--muted)">${t('about.credits', { version: '1.0' })}</span>
             </div>
           </div>
           <div class="modal-section">
-            <div class="modal-section-title">The Infection Game (legacy)</div>
-            <div class="about-text">Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.</div>
+            <div class="modal-section-title">${t('about.legacyTitle')}</div>
+            <div class="about-text">${t('about.legacyText')}</div>
           </div>
           <div class="modal-section">
-            <div class="modal-section-title">Other games</div>
-            <div class="about-text"><a href="https://afa34-cam.github.io/germ-hide-and-seek/" target="_blank" rel="noopener">Germ Hide &amp; Seek</a>: learn how the immune system detects germs hiding inside cells.</div>
+            <div class="modal-section-title">${t('about.otherGames')}</div>
+            <div class="about-text">${t('about.germHideSeek')}</div>
           </div>
         </div>
 
         <div class="modal-tab-content" id="gtab-settings">
           <div class="modal-section">
-            <div class="modal-section-title">Privacy</div>
+            <div class="modal-section-title">${t('settings.privacy')}</div>
             <div class="toggle-row">
               <div>
-                <div class="toggle-label">Share anonymous play stats</div>
-                <div class="toggle-sub">Helps us understand how the game is used. No personal data collected.</div>
+                <div class="toggle-label">${t('settings.shareStats')}</div>
+                <div class="toggle-sub">${t('settings.shareStatsSub')}</div>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" id="game-toggle-tracking" onchange="gameSetTracking(this.checked)">
@@ -352,35 +363,40 @@ function setupSimpleMenu(config) {
               </label>
             </div>
             <div style="font-size:0.8125rem; color:var(--muted); line-height:1.5; margin-top:0.5rem;">
-              We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders.
+              ${t('settings.privacyText')}
             </div>
           </div>
           <div class="modal-section">
             <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center;">
-              Sound effects
+              ${t('settings.sound')}
               <label class="toggle-switch">
                 <input type="checkbox" id="game-toggle-sound" onchange="gameSetSound(this.checked)">
                 <span class="toggle-slider"></span>
               </label>
             </div>
           </div>
+          <div class="modal-section language-section" id="game-language-section" style="display:none;">
+            <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center;">
+              ${t('settings.language')}
+              <span id="game-language-picker"></span>
+            </div>
+          </div>
           <div class="modal-section">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div class="modal-section-title">Progress (this device)</div>
-              <div class="modal-btn" style="cursor:pointer;" onclick="gameResetProgress()">Reset
-              </div>
+              <div class="modal-section-title">${t('settings.progress')}</div>
+              <div class="modal-btn" style="cursor:pointer;" onclick="gameResetProgress()">${t('settings.reset')}</div>
             </div>
           </div>
         </div>
 
         <div class="modal-tab-content" id="gtab-share">
           <div class="modal-section">
-            <div class="modal-section-title">Share Immune Quest</div>
+            <div class="modal-section-title">${t('share.title')}</div>
             <div class="share-grid">
-              <a class="modal-btn" onclick="gameShare('twitter')"><span class="modal-btn-icon">𝕏</span> X / Twitter</a>
-              <a class="modal-btn" onclick="gameShare('whatsapp')"><span class="modal-btn-icon">💬</span> WhatsApp</a>
-              <a class="modal-btn" onclick="gameShare('email')"><span class="modal-btn-icon">✉</span> Email</a>
-              <a class="modal-btn" onclick="gameShare('copy')"><span class="modal-btn-icon">🔗</span> <span id="game-copy-label">Copy link</span></a>
+              <a class="modal-btn" onclick="gameShare('twitter')"><span class="modal-btn-icon">𝕏</span> ${t('share.twitter')}</a>
+              <a class="modal-btn" onclick="gameShare('whatsapp')"><span class="modal-btn-icon">💬</span> ${t('share.whatsapp')}</a>
+              <a class="modal-btn" onclick="gameShare('email')"><span class="modal-btn-icon">✉</span> ${t('share.email')}</a>
+              <a class="modal-btn" onclick="gameShare('copy')"><span class="modal-btn-icon">🔗</span> <span id="game-copy-label">${t('share.copyLink')}</span></a>
             </div>
           </div>
         </div>
@@ -388,7 +404,7 @@ function setupSimpleMenu(config) {
         <div class="modal-tab-content" id="gtab-feedback">
           <div class="modal-section">
             <div class="feedback-rating-row">
-              <span class="feedback-rating-label">Rate Immune Quest (optional)</span>
+              <span class="feedback-rating-label">${t('feedback.rate')}</span>
               <div class="star-rating" id="game-feedback-rating" data-value="0">
                 <span class="star" data-value="1">★</span>
                 <span class="star" data-value="2">★</span>
@@ -397,9 +413,9 @@ function setupSimpleMenu(config) {
                 <span class="star" data-value="5">★</span>
               </div>
             </div>
-            <textarea class="feedback-area" id="game-feedback-text" placeholder="Tell us what you think, report a bug, or suggest a new feature..." style="margin-top:0.625rem;"></textarea>
-            <button class="feedback-submit" onclick="gameSubmitFeedback()">Send →</button>
-            <div id="game-feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;">✓ Thanks for your feedback!</div>
+            <textarea class="feedback-area" id="game-feedback-text" placeholder="${t('feedback.placeholder')}" style="margin-top:0.625rem;"></textarea>
+            <button class="feedback-submit" onclick="gameSubmitFeedback()">${t('feedback.send')}</button>
+            <div id="game-feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;">${t('feedback.thanks')}</div>
           </div>
         </div>
 
@@ -414,6 +430,18 @@ function setupSimpleMenu(config) {
   if (soundToggleEl) soundToggleEl.checked = localStorage.getItem('iq_sound_muted') !== '1';
 
   setupStarRating('game-feedback-rating');
+  showLanguagePicker('game-language-section', 'game-language-picker');
+}
+
+// Shows the language picker in a Settings tab, once more than one
+// language is finished (I18N.pickerHtml() is '' until then).
+function showLanguagePicker(sectionId, slotId) {
+  const html = I18N.pickerHtml();
+  const section = document.getElementById(sectionId);
+  const slot = document.getElementById(slotId);
+  if (!html || !section || !slot) return;
+  slot.innerHTML = html;
+  section.style.display = '';
 }
 
 // Star rating (plain spans; the chosen value is in data-value). Used by
@@ -447,7 +475,7 @@ function switchGameTab(name) {
 // standalone, done here.
 function gameSetTracking(on) {
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_set_tracking', on }, '*');
+    postToPlatform({ type: 'iq_set_tracking', on });
   } else {
     localStorage.setItem('iq_no_track', on ? '0' : '1');
   }
@@ -460,7 +488,7 @@ function gameSetSound(on) {
 
 function gameResetProgress() {
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_reset_progress' }, '*');
+    postToPlatform({ type: 'iq_reset_progress' });
     return;
   }
   Object.keys(localStorage).filter(k => k.startsWith('iq_')).forEach(k => localStorage.removeItem(k));
@@ -469,13 +497,13 @@ function gameResetProgress() {
 
 function gameShare(kind) {
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_share', kind }, '*');
+    postToPlatform({ type: 'iq_share', kind });
     return;
   }
   const url = encodeURIComponent(location.href);
-  if (kind === 'twitter') window.open('https://twitter.com/intent/tweet?text=Can+you+stop+the+spread%3F+Play+Immune+Quest+%E2%80%94+a+free+educational+game+about+viruses%2C+bacteria+%26+the+immune+system!&url=' + url, '_blank');
-  else if (kind === 'whatsapp') window.open('https://wa.me/?text=Can+you+stop+the+spread%3F+Play+Immune+Quest+%E2%80%94+' + url, '_blank');
-  else if (kind === 'email') location.href = 'mailto:?subject=Immune+Quest&body=Can+you+stop+the+spread%3F+Play+this+free+educational+game+about+viruses+and+the+immune+system%3A+' + url;
+  if (kind === 'twitter') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('share.message')) + '&url=' + url, '_blank');
+  else if (kind === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(t('share.messageShort')) + url, '_blank');
+  else if (kind === 'email') location.href = 'mailto:?subject=' + encodeURIComponent(t('share.emailSubject')) + '&body=' + encodeURIComponent(t('share.emailBody')) + url;
   else if (kind === 'copy') {
     navigator.clipboard.writeText(location.href).then(() => gameShareDone('copy'));
   }
@@ -486,7 +514,7 @@ function gameShare(kind) {
 function gameShareDone(kind) {
   if (kind === 'copy') {
     const label = document.getElementById('game-copy-label');
-    if (label) { label.textContent = 'Copied!'; setTimeout(() => label.textContent = 'Copy link', 2000); }
+    if (label) { label.textContent = t('share.copied'); setTimeout(() => label.textContent = t('share.copyLink'), 2000); }
   }
 }
 
@@ -502,7 +530,7 @@ function gameSubmitFeedback() {
   const rating = parseInt(ratingEl?.dataset.value || '0', 10);
   if (!text && !rating) return;
   if (window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_submit_feedback', text, rating }, '*');
+    postToPlatform({ type: 'iq_submit_feedback', text, rating });
   } else {
     // no-cors + plain-text body = a CORS "simple request" (no preflight).
     fetch(GAME_FEEDBACK_ENDPOINT, {

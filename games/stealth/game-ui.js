@@ -36,15 +36,15 @@ let lastPlayError = null;
 // cards themselves (each card's apply() in cards.js returns its own text),
 // apart from inactiveTissue below.
 const HINT_TEXT = {
-  waiting:      'Waiting for your turn…',                                     // immune system's turn (plain, no glow)
-  pickCards:    'Select ‘Pick Cards’ to choose the cards to take in hand', // draft pop-up closed with an offer pending
-  selectCard:   'Select a card to play it or select ‘End Turn’',               // your turn, 1–2 cards in hand
-  selectOrTrade:'Select a card to play it, select ‘Trade 3▸1’ or select ‘End Turn’', // your turn, 3+ cards (Trade 3▸1 available)
-  noCards:      'No cards in hand, ending turn…',                            // your turn, empty hand
-  targetTissue: 'Click anywhere in the tissue you want to target.',           // after picking Horizontal/Vertical Spread
-  targetCell:   'Click a cell on the board to target it.',                    // after picking any other targeted card
-  inactiveTissue: tissue => `The virus is not active in the ${tissue}. Select another card or select ‘End Turn’.`, // tapped a greyed-out tissue
-  noCytokines:  color => `No ${color} cytokines to neutralise. Select another card to play or select ‘End Turn’.`, // Cytokine Neutralisation with no shield of its colour
+  waiting:      I18N.t('hint.waiting'),                                     // immune system's turn (plain, no glow)
+  pickCards:    I18N.t('hint.pickCards'), // draft pop-up closed with an offer pending
+  selectCard:   I18N.t('hint.selectCard'),               // your turn, 1–2 cards in hand
+  selectOrTrade:I18N.t('hint.selectOrTrade'), // your turn, 3+ cards (Trade 3▸1 available)
+  noCards:      I18N.t('hint.noCards'),                            // your turn, empty hand
+  targetTissue: I18N.t('hint.targetTissue'),           // after picking Horizontal/Vertical Spread
+  targetCell:   I18N.t('hint.targetCell'),                    // after picking any other targeted card
+  inactiveTissue: tissue => I18N.t('cardMsg.virusNotActive', { organ: _organMid(tissue) }), // tapped a greyed-out tissue
+  noCytokines:  color => I18N.t('hint.noCytokines', { colour: _colourMid(color) }), // Cytokine Neutralisation with no shield of its colour
 };
 
 // Sound effects (CC0, assets/sfx/). Muted via the shared Settings toggle
@@ -131,9 +131,7 @@ document.addEventListener('pointerdown', (e) => {
 
 // Fixed left-to-right board order, regardless of which tissues are active.
 const TISSUE_ORDER = ['liver', 'lung', 'intestine'];
-const STATE_LABEL  = { healthy: 'Healthy', infected: 'Infected', dormant: 'Dormant', immune: 'Antibody' };
-
-function _cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+const STATE_LABEL  = { healthy: I18N.t('cell.healthy'), infected: I18N.t('cell.infected'), dormant: I18N.t('cell.dormant'), immune: I18N.t('cell.antibody') };
 
 // Shows the ◂ ▸ arrows beside a horizontally scrolling card row when it
 // overflows, and makes them scroll the row by most of a width.
@@ -170,14 +168,18 @@ function appendScrollArrowPair(wrap, cardsRow) {
 
 
 // ═══ 2. Card faces & the card info pop-up ══════════════════════════
-// Card art is a transparent PNG per card id (assets/cards/small/), drawn
-// on the dark --card-bg colour. Ids listed in NO_ART_IDS get a generated
-// placeholder (icon + name) instead — empty now, every card has art.
+// Card art is a transparent PNG per card id, with the card's name drawn
+// in the player's language (assets/cards/<lang>/, made by
+// tools/make-card-text.py), shown on the dark --card-bg colour. Ids in
+// NO_ART_IDS get a generated placeholder (icon + name) instead — empty
+// now, every card has art.
+const CARD_ART_LANGUAGES = ['en', 'nl'];
 const NO_ART_IDS = new Set([]);
 
 function getCardArtPath(card) {
   if (NO_ART_IDS.has(card.id)) return null;
-  return `assets/cards/small/${card.id}.png`;
+  const lang = CARD_ART_LANGUAGES.includes(I18N.lang) ? I18N.lang : 'en';
+  return `assets/cards/${lang}/${card.id}.png`;
 }
 
 // One card as a clickable face with an ⓘ button (opens the info pop-up)
@@ -221,40 +223,41 @@ function renderCardFace(card, { tissue, extraClass = '', onClick, badge } = {}) 
 
 // "The Biology" text in the card info pop-up — the real science behind
 // each card (the "In This Game" text is the card's own tooltip).
-const CARD_BIOLOGY_TEXT = {
-  'infect-horizontal': 'Once a virus gets into a tissue, it hijacks a cell’s own machinery to make copies of itself (replicate). Those copies burst out and infect the cells right next door, so an infection spreads outward from wherever it first took hold.',
-  'infect-vertical': 'Once a virus gets into a tissue, it hijacks a cell’s own machinery to make copies of itself (replicate). Those copies burst out and infect the cells right next door, so an infection spreads outward from wherever it first took hold.',
-  'spread-speed-plus': 'Viruses that replicate faster push out more virus particles per infected cell, so the infection spreads through a tissue more quickly. The trade-off is that faster, sloppier copying also produces more errors (mutations) in the new copies.',
-  'latency': 'Some viruses (herpesviruses are the classic example) can go dormant inside a cell. They sit quietly without actively multiplying or triggering an immune alarm. At a later time, for example when the immune system is a bit weaker, they can reactivate and start spreading again. Sometimes this does not happen until years afterwards!',
-  'cytokine-neutralise-blue': 'Cytokines are the messenger molecules of the immune system. These chemical alarm signals are released by cells to warn their neighbours and call in immune reinforcements. Some viruses carry proteins that block or break down these signals before they can spread the warning to nearby cells.',
-  'cytokine-neutralise-orange': 'Cytokines are the messenger molecules of the immune system. These chemical alarm signals are released by cells to warn their neighbours and call in immune reinforcements. Some viruses carry proteins that block or break down these signals before they can spread the warning to nearby cells.',
-  'cytokine-neutralise-red': 'Cytokines are the messenger molecules of the immune system. These chemical alarm signals are released by cells to warn their neighbours and call in immune reinforcements. Some viruses carry proteins that block or break down these signals before they can spread the warning to nearby cells.',
-  'activate-tregs': 'Regulatory T cells (Tregs) normally act as a brake, keeping the immune system from overreacting and damaging the body’s own healthy tissue. Some viruses can hijack that brake to dial down the immune response specifically against themselves.',
-  'antibody-escape-lung': 'Antibodies recognise a virus by the exact 3D shape of proteins on its surface. If the virus mutates those proteins, antibodies that used to lock onto it may no longer fit. This allows the virus to "escape" that antibody. Influenza virus is particularly good at this and rapidly changes its surface proteins. This is why every year the vaccine formulation needs to be updated, just so that our bodies make the right kind of antibodies to protect us from the latest variant.',
-  'antibody-escape-liver': 'Antibodies recognise a virus by the exact 3D shape of proteins on its surface. If the virus mutates those proteins, antibodies that used to lock onto it may no longer fit. This allows the virus to "escape" that antibody. Influenza virus is particularly good at this and rapidly changes its surface proteins. This is why every year the vaccine formulation needs to be updated, just so that our bodies make the right kind of antibodies to protect us from the latest variant.',
-  'antibody-escape-intestine': 'Antibodies recognise a virus by the exact 3D shape of proteins on its surface. If the virus mutates those proteins, antibodies that used to lock onto it may no longer fit. This allows the virus to "escape" that antibody. Influenza virus is particularly good at this and rapidly changes its surface proteins. This is why every year the vaccine formulation needs to be updated, just so that our bodies make the right kind of antibodies to protect us from the latest variant.',
-  'mhc1-downreg-lung': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell.\n\nSome viruses try to close or obscure the windows so that the immune system can’t peek inside and spot the infection. So the T cells won’t be alerted to the virus, and it can keep replicating and spreading.',
-  'mhc1-downreg-liver': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell.\n\nSome viruses try to close or obscure the windows so that the immune system can’t peek inside and spot the infection. So the T cells won’t be alerted to the virus, and it can keep replicating and spreading.',
-  'mhc1-downreg-intestine': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell.\n\nSome viruses try to close or obscure the windows so that the immune system can’t peek inside and spot the infection. So the T cells won’t be alerted to the virus, and it can keep replicating and spreading.',
-  'mhc1-downreg': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell.\n\nSome viruses try to close or obscure the windows so that the immune system can’t peek inside and spot the infection. So the T cells won’t be alerted to the virus, and it can keep replicating and spreading.',
-  'immune-nkcell': 'Natural Killer (NK) cells are part of the immune system’s fast, "first response" team. They patrol for cells that look unhealthy, such as infected cells, and directly destroy them.',
-  'immune-tcell-lung': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell before more virus can be produced.',
-  'immune-tcell-liver': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell before more virus can be produced.',
-  'immune-tcell-intestine': 'Cells have molecules at their surface which are like windows into the cell. These molecules called MHC class I (or HLA class I in humans) allow the immune system to peek inside to make sure that the cell is healthy. If the cell is infected or diseased, immune cells called T cells can spot this and destroy the target cell before more virus can be produced.',
-  'immune-antibody-lung': 'Antibodies are Y-shaped proteins made by B cells that latch onto a virus and either block it from entering cells or flag it for destruction. Once your body has made antibodies against a virus, they can keep protecting you for years.',
-  'immune-antibody-liver': 'Antibodies are Y-shaped proteins made by B cells that latch onto a virus and either block it from entering cells or flag it for destruction. Once your body has made antibodies against a virus, they can keep protecting you for years.',
-  'immune-antibody-intestine': 'Antibodies are Y-shaped proteins made by B cells that latch onto a virus and either block it from entering cells or flag it for destruction. Once your body has made antibodies against a virus, they can keep protecting you for years.',
-  'immune-cytokine-blue': 'Cytokines are the messenger molecules of the immune system. These chemical alarm signals are released by cells to warn their neighbours and call in immune reinforcements.',
-  'immune-cytokine-orange': 'Cytokines are the messenger molecules of the immune system. These chemical alarm signals are released by cells to warn their neighbours and call in immune reinforcements.',
-  'immune-cytokine-red': 'Cytokines are the messenger molecules of the immune system. These chemical alarm signals are released by cells to warn their neighbours and call in immune reinforcements.',
-  'immune-sensing': 'Viruses carry DNA or RNA which is an instruction manual for how to make more virus copies. Cells have built-in sensors that detect the genetic material sitting somewhere it shouldn’t be. This is a strong sign of infection and could even tip-off the cell to an otherwise-hidden latent virus. These sensors will trigger an alarm response and alert the immune system.',
-  'immune-antiviral': 'Antiviral drugs work by interfering with a specific step a virus needs to copy itself. For example, the drugs can block a protein that the virus uses to duplicate its own DNA or RNA (a virus instruction manual). This slows the infection down without killing the body’s own cells.',
-  'vaccine-mrna': 'mRNA vaccines give your cells a temporary set of instructions to make one harmless piece of a virus. The cells present this to your immune system, which trains it to recognise real virus proteins if you’re ever infected.',
-  'vaccine-protein': 'Protein-based vaccines inject one harmless piece of a virus’s own protein directly, training the immune system to recognise that protein. It’s a technique used for decades, including in the original hepatitis B and whooping cough vaccines.',
-  'lung-tropism': '"Tropism" describes which cells or tissues a virus can infect. This depends on the surface proteins of the virus (a molecular "key") binding to receptor proteins on the body’s cell ("lock"). Different cells and organs have different receptor proteins, so a virus can only infect where its key fits in that cell’s lock.',
-  'liver-tropism': '"Tropism" describes which cells or tissues a virus can infect. This depends on the surface proteins of the virus (a molecular "key") binding to receptor proteins on the body’s cell ("lock"). Different cells and organs have different receptor proteins, so a virus can only infect where its key fits in that cell’s lock.',
-  'intestine-tropism': '"Tropism" describes which cells or tissues a virus can infect. This depends on the surface proteins of the virus (a molecular "key") binding to receptor proteins on the body’s cell ("lock"). Different cells and organs have different receptor proteins, so a virus can only infect where its key fits in that cell’s lock.',
-  'antigenic-drift': 'Antigenic drift is the gradual build-up of small changes (mutations) in a virus’s surface proteins over time. These mutations change the 3D shape of the surface proteins just enough so that antibodies won’t recognise the virus anymore. Influenza virus makes these kinds of mutations especially fast, which is why past influenza virus infections or vaccinations don’t fully protect against this year’s strain.',
+// Keys of the text (locales/en.js, bio.*), per card.
+const CARD_BIOLOGY_KEY = {
+  'infect-horizontal': 'bio.spread',
+  'infect-vertical': 'bio.spread',
+  'spread-speed-plus': 'bio.replicationBoost',
+  'latency': 'bio.latency',
+  'cytokine-neutralise-blue': 'bio.cytokineNeutralise',
+  'cytokine-neutralise-orange': 'bio.cytokineNeutralise',
+  'cytokine-neutralise-red': 'bio.cytokineNeutralise',
+  'activate-tregs': 'bio.tregs',
+  'antibody-escape-lung': 'bio.antibodyEscape',
+  'antibody-escape-liver': 'bio.antibodyEscape',
+  'antibody-escape-intestine': 'bio.antibodyEscape',
+  'mhc1-downreg-lung': 'bio.tCellEvasion',
+  'mhc1-downreg-liver': 'bio.tCellEvasion',
+  'mhc1-downreg-intestine': 'bio.tCellEvasion',
+  'mhc1-downreg': 'bio.tCellEvasion',
+  'immune-nkcell': 'bio.nkCell',
+  'immune-tcell-lung': 'bio.tCell',
+  'immune-tcell-liver': 'bio.tCell',
+  'immune-tcell-intestine': 'bio.tCell',
+  'immune-antibody-lung': 'bio.antibody',
+  'immune-antibody-liver': 'bio.antibody',
+  'immune-antibody-intestine': 'bio.antibody',
+  'immune-cytokine-blue': 'bio.cytokine',
+  'immune-cytokine-orange': 'bio.cytokine',
+  'immune-cytokine-red': 'bio.cytokine',
+  'immune-sensing': 'bio.sensing',
+  'immune-antiviral': 'bio.antiviral',
+  'vaccine-mrna': 'bio.mrnaVaccine',
+  'vaccine-protein': 'bio.proteinVaccine',
+  'lung-tropism': 'bio.tropism',
+  'liver-tropism': 'bio.tropism',
+  'intestine-tropism': 'bio.tropism',
+  'antigenic-drift': 'bio.antigenicDrift',
 };
 
 function openCardInfo(card, tissue) {
@@ -273,7 +276,7 @@ function openCardInfo(card, tissue) {
   document.getElementById('card-info-title').textContent = card.name;
   document.getElementById('card-info-game-text').textContent = card.tooltip || card.desc || '';
   document.getElementById('card-info-bio-text').textContent =
-    CARD_BIOLOGY_TEXT[card.id] || 'No biology note for this one yet.';
+    I18N.t(CARD_BIOLOGY_KEY[card.id] || 'bio.none');
   document.getElementById('card-info-overlay').classList.add('open');
 }
 
@@ -325,7 +328,7 @@ function startMission({ loadout = null, tutorial = false } = {}) {
   // Tell the platform page a mission actually started (analytics). The
   // tutorial doesn't count.
   if (!tutorial && window.self !== window.top) {
-    window.parent.postMessage({ type: 'iq_mission_started' }, '*');
+    postToPlatform({ type: 'iq_mission_started' });
   }
 
   document.getElementById('select-screen').style.display = 'none';
@@ -438,11 +441,11 @@ function resetTurnReminder() {
 // one 'play_cards' phase is shown as two steps: Pick Cards (draft open),
 // then Play Cards.
 const PHASE_STEPS = [
-  { phase: 'virus_growth', icon: '🦠', label: 'Virus Spread' },
-  { phase: 'immune_response', icon: '🛡️', label: 'Immune Response' },
-  { phase: 'mutation', icon: '🧬', label: 'Mutation' },
-  { phase: 'pick_cards', icon: '👉', label: 'Pick Cards' },
-  { phase: 'play_cards', icon: '▶', label: 'Play Cards' },
+  { phase: 'virus_growth', icon: '🦠', label: I18N.t('phase.virusSpread') },
+  { phase: 'immune_response', icon: '🛡️', label: I18N.t('phase.immuneResponse') },
+  { phase: 'mutation', icon: '🧬', label: I18N.t('phase.mutation') },
+  { phase: 'pick_cards', icon: '👉', label: I18N.t('phase.pickCards') },
+  { phase: 'play_cards', icon: '▶', label: I18N.t('phase.playCards') },
 ];
 
 function renderPhaseTracker() {
@@ -637,8 +640,8 @@ function checkViewportGate() {
   const textEl = document.querySelector('.orientation-lock-text');
   if (textEl) {
     textEl.innerHTML = portrait
-      ? 'Rotate your device to landscape<br>to play Stealth Mission.'
-      : 'Please make your browser window larger<br>to play Stealth Mission.';
+      ? I18N.t('gate.rotateStealth')
+      : I18N.t('gate.enlargeStealth');
   }
 
   if (!blocked && activeGame) {
@@ -671,7 +674,7 @@ function renderVirusTraits() {
   // Side label, so the cards get the banner's full height.
   const label = document.createElement('span');
   label.className = 'banner-label banner-label-side';
-  label.innerHTML = 'Active<br>Cards';
+  label.innerHTML = I18N.t('banner.activeCards');
   wrap.appendChild(label);
 
   // Cards: tropism plus every effect currently in force.
@@ -723,7 +726,7 @@ function renderVirusTraits() {
       addCard(`mhc1-downreg-${t}`, true, mhcTurns);
     }
   });
-  if (!cardsRow.children.length) cardsRow.innerHTML = '<span class="banner-empty">— none —</span>';
+  if (!cardsRow.children.length) cardsRow.innerHTML = `<span class="banner-empty">${I18N.t('banner.none')}</span>`;
 
   appendScrollArrowPair(wrap, cardsRow);
 }
@@ -741,7 +744,7 @@ function renderVirusInfoPanel() {
   iconEl.innerHTML = l.iconImg ? `<img src="${l.iconImg}" alt="">` : (l.icon || '🦠');
   document.getElementById('virus-info-panel-name').textContent = l.name;
   document.getElementById('virus-info-panel-mutation').innerHTML =
-    `<span class="virus-info-panel-label">Mutation Rate</span> <span class="virus-info-panel-accent">${_cap(l.mutation)}</span>`;
+    `<span class="virus-info-panel-label">${I18N.t('virus.mutationRate')}</span> <span class="virus-info-panel-accent">${I18N.t('virus.mutationLevel.' + l.mutation)}</span>`;
 
   // Speed badge shows the EFFECTIVE speed: pink while Antiviral/Protein
   // Vaccine penalise it, green while a Replication Boost is active.
@@ -755,7 +758,7 @@ function renderVirusInfoPanel() {
   // +1/−1 animations inside it aren't destroyed mid-flight.
   let valueEl = speedEl.querySelector('.virus-info-panel-speed-value');
   if (!valueEl) {
-    speedEl.innerHTML = `<span class="virus-info-panel-label">Replication Speed</span> <span class="virus-info-panel-speed-value"><span class="speed-num"></span></span>`;
+    speedEl.innerHTML = `<span class="virus-info-panel-label">${I18N.t('virus.replicationSpeed')}</span> <span class="virus-info-panel-speed-value"><span class="speed-num"></span></span>`;
     valueEl = speedEl.querySelector('.virus-info-panel-speed-value');
   }
   valueEl.querySelector('.speed-num').textContent = displaySpeed;
@@ -907,8 +910,8 @@ function _applyCellVisual(el, cellData, tissue, col, row) {
     recentlyCleared ? 'cell-recently-cleared' : null, ...preserved]
     .filter(Boolean).join(' ');
   el.title = cellData.cytokineColor
-    ? `${_cap(cellData.cytokineColor)} Cytokine shield [${col + 1},${row + 1}]`
-    : `${STATE_LABEL[cellData.state]} [${col + 1},${row + 1}]`;
+    ? I18N.t('cell.cytokineShield', { colour: _colour(cellData.cytokineColor), col: col + 1, row: row + 1 })
+    : I18N.t('cell.label', { state: STATE_LABEL[cellData.state], col: col + 1, row: row + 1 });
   const oldBadge = el.querySelector('.cytokine-turns-badge');
   if (oldBadge) oldBadge.remove();
   if (cellData.cytokineColor && cellData.protectedTurns > 0) {
@@ -1014,13 +1017,13 @@ function toggleNarration() {
   col.classList.remove('has-unread');
   if (btn) {
     btn.setAttribute('aria-expanded', String(!collapsed));
-    btn.title = collapsed ? 'Show mission log' : 'Hide mission log';
+    btn.title = collapsed ? I18N.t('log.show') : I18N.t('log.hide');
   }
   fitGameStage();
 }
 
 function appendTurnMarker(turn) {
-  appendNarrationLine(`— Turn ${turn} —`, 'turn-marker', { newTurn: true });
+  appendNarrationLine(I18N.t('log.turn', { n: turn }), 'turn-marker', { newTurn: true });
 }
 
 // Cell flash animations. highlightCells() briefly animates the cells a
@@ -1072,41 +1075,41 @@ function buildVirusGrowthSteps(g) {
     const normalCells = info.cells.filter(cell =>
       !awoken.some(a => a.col === cell.col && a.row === cell.row));
     if (normalCells.length) {
-      organs.push(_cap(t));
+      organs.push(_organ(t));
       groups.push({ tissue: t, cells: normalCells });
     }
     if (awoken.length) {
-      explodeOrgans.push(_cap(t));
+      explodeOrgans.push(_organ(t));
       explodeGroups.push({ tissue: t, cells: awoken });
     }
   });
   (g.lastGrowth.spillovers || []).forEach(s => {
-    if (!organs.includes(_cap(s.to))) organs.push(_cap(s.to));
+    if (!organs.includes(_organ(s.to))) organs.push(_organ(s.to));
     groups.push({ tissue: s.to, cells: [{ col: s.col, row: s.row }] });
   });
 
   // Turn 1 opens with "Virus infiltration started".
-  const intro = g.turn === 1 ? [{ html: 'Virus infiltration started', cls: 'line-virus', idle: true }] : [];
+  const intro = g.turn === 1 ? [{ html: I18N.t('log.infiltrationStarted'), cls: 'line-virus', idle: true }] : [];
 
   if (!organs.length && !explodeOrgans.length) {
     // Turn 1: just the intro line.
     if (g.turn === 1) return intro;
     // (A virus with nowhere to spread would already have lost, so "No
     // spread" only ever means the chance rolls missed.)
-    return [...intro, { html: 'No spread this turn', cls: 'line-virus', idle: true }];
+    return [...intro, { html: I18N.t('log.noSpread'), cls: 'line-virus', idle: true }];
   }
 
   const steps = [...intro];
   if (explodeOrgans.length) {
     steps.push({
-      html: `Latent cell(s) became active in ${explodeOrgans.join(', ')}`,
+      html: I18N.t('log.latentActive', { organs: explodeOrgans.join(I18N.t('common.listSeparator')) }),
       cls: 'line-virus', groups: explodeGroups, flashClass: 'cell-explode-pop',
     });
   }
   // One line for every tissue with new cells (growth and spillover).
   if (organs.length) {
     steps.push({
-      html: `Virus spread in ${organs.join(', ')}`,
+      html: I18N.t('log.virusSpread', { organs: organs.join(I18N.t('common.listSeparator')) }),
       cls: 'line-virus', groups, flashClass: 'cell-infect-pop',
     });
   }
@@ -1130,16 +1133,17 @@ function buildImmuneSteps(g) {
   g.lastImmune.played.forEach(p => {
     const tissue = p.tissue || (p.cells[0] && p.cells[0].tissue);
     // "Lung — T-Cell", not "Lung — T-Cell: Lung".
-    const suffix = tissue ? `: ${_cap(tissue)}` : null;
-    const name = suffix && p.name.endsWith(suffix) ? p.name.slice(0, -suffix.length) : p.name;
+    const shortKey = p.id.startsWith('immune-tcell-') ? 'card.tCell.short'
+      : p.id.startsWith('immune-antibody-') ? 'card.antibody.short' : null;
+    const name = tissue && shortKey ? I18N.t(shortKey) : p.name;
     // Speed cards state the actual change (none if speed was already at
     // its minimum).
     const label = p.id === 'vaccine-protein'
-      ? (p.speedDelta ? `${name} — Replication Speed −${STEALTH_CONFIG.VACCINE.PROTEIN_SPEED_PENALTY_AMOUNT} for ${STEALTH_CONFIG.VACCINE.PROTEIN_SPEED_PENALTY_TURNS} turns` : `${name} — already at minimum speed, no effect`)
+      ? (p.speedDelta ? I18N.t('log.speedDownFor', { name, n: STEALTH_CONFIG.VACCINE.PROTEIN_SPEED_PENALTY_AMOUNT, turns: _pluralTurns(STEALTH_CONFIG.VACCINE.PROTEIN_SPEED_PENALTY_TURNS) }) : I18N.t('log.alreadyMinSpeed', { name }))
       : p.id === 'immune-antiviral'
-      ? (p.speedDelta ? `${name} — Replication Speed −${STEALTH_CONFIG.IMMUNE.ANTIVIRAL_PENALTY_AMOUNT}` : `${name} — already at minimum speed, no effect`)
+      ? (p.speedDelta ? I18N.t('log.speedDown', { name, n: STEALTH_CONFIG.IMMUNE.ANTIVIRAL_PENALTY_AMOUNT }) : I18N.t('log.alreadyMinSpeed', { name }))
       : name;
-    const html = tissue ? `<span class="narration-tissue">${_cap(tissue)}</span> — ${label}` : label;
+    const html = tissue ? `<span class="narration-tissue">${_organ(tissue)}</span> — ${label}` : label;
     steps.push({
       html, cls: 'line-immune', tissue, cells: p.cells, afterStates: p.afterStates, flashClass: _immuneFlashClass(p.id), inGroup: true, slow: true,
       // Only animate the speed badge if the speed really changed.
@@ -1151,17 +1155,17 @@ function buildImmuneSteps(g) {
   // they'd reveal the immune system's hidden hand.
   if (!steps.length) {
     steps.push({
-      html: 'No cards played this turn',
+      html: I18N.t('log.noCardsPlayed'),
       cls: 'line-immune', idle: true, inGroup: true,
     });
   }
-  steps.unshift({ html: 'Immune System', cls: 'line-immune line-immune-header', groupCls: 'line-immune', idle: true, startGroup: true });
+  steps.unshift({ html: I18N.t('log.immuneSystem'), cls: 'line-immune line-immune-header', groupCls: 'line-immune', idle: true, startGroup: true });
   return steps;
 }
 
 function buildMutationSteps(g) {
   // One step per mutation phase, even with no mutation.
-  const m = g.lastMutation || { event: 'none', category: null, direction: null, text: 'The virus did not mutate', tissue: null, color: null, speedDelta: null };
+  const m = g.lastMutation || { event: 'none', category: null, direction: null, text: I18N.t('mutation.none'), tissue: null, color: null, speedDelta: null };
   // The log line stays clickable to reopen this mutation's details.
   // speedDelta animates the speed badge only if the speed really changed.
   return [{
@@ -1197,6 +1201,11 @@ function _mutationCardId(m) {
 }
 
 const MUTATION_CATEGORY_ICON = { 'Replication Speed': '⚡', 'Tropism': '🧬' };
+// m.category is an English ID (game.js); this gives its text key.
+const MUTATION_CATEGORY_KEY = {
+  'Replication Speed': 'replicationSpeed', 'Antibody Escape': 'antibodyEscape',
+  'Latency': 'latency', 'Tropism': 'tropism', 'Cytokine Neutralisation': 'cytokineNeutralise',
+};
 
 let mutationToastTimer = null;
 // The toast closes itself after this long (or ✕ / click outside); its
@@ -1248,11 +1257,11 @@ function showMutationToast(m) {
   }
 
   const dirEl = document.getElementById('mutation-toast-direction');
-  dirEl.textContent = m.direction === 'gain' ? 'GAINED' : m.direction === 'loss' ? 'LOST' : 'NO CHANGE';
+  dirEl.textContent = I18N.t(m.direction === 'gain' ? 'mutation.gained' : m.direction === 'loss' ? 'mutation.lost' : 'mutation.noChange');
   dirEl.className = 'mutation-toast-direction ' + (isNeutral ? 'neutral' : m.direction);
     // No category line for "no mutation" (it would only repeat the text).
   const categoryEl = document.getElementById('mutation-toast-category');
-  categoryEl.textContent = m.category || '';
+  categoryEl.textContent = m.category ? I18N.t('mutation.category.' + (MUTATION_CATEGORY_KEY[m.category] || '')) : '';
   categoryEl.style.display = m.category ? '' : 'none';
   document.getElementById('mutation-toast-text').textContent = m.text;
 
@@ -1367,7 +1376,7 @@ function runAutoPhase() {
     // The mutation's log line stays clickable to reopen its details.
     if (step.mutationPopup && lineEl) {
       lineEl.classList.add('narration-line-clickable');
-      lineEl.title = 'Click to view mutation details';
+      lineEl.title = I18N.t('mutation.clickForDetails');
       lineEl.onclick = () => showMutationToast(step.mutationData);
     }
     i++;
@@ -1428,7 +1437,7 @@ function renderImmuneBanner() {
   // Side label, like the Active Cards banner.
   const title = document.createElement('span');
   title.className = 'immune-banner-title banner-label-side';
-  title.innerHTML = 'Immune<br>System';
+  title.innerHTML = I18N.t('banner.immuneSystem');
   wrap.appendChild(title);
 
   const cardsRow = document.createElement('div');
@@ -1503,7 +1512,7 @@ function renderImmuneBanner() {
     });
   }
 
-  if (!cardsRow.children.length) cardsRow.innerHTML = '<span class="banner-empty">— none —</span>';
+  if (!cardsRow.children.length) cardsRow.innerHTML = `<span class="banner-empty">${I18N.t('banner.none')}</span>`;
 
   appendScrollArrowPair(wrap, cardsRow);
 }
@@ -1527,7 +1536,7 @@ function renderBoards() {
     boardEl.innerHTML = `
       <div class="tissue-board-header">
         <img class="tissue-board-organ" src="assets/organs/${tissue}.png" alt="" width="1024" height="1024">
-        <div class="tissue-board-title">${tissue}</div>
+        <div class="tissue-board-title">${_organ(tissue)}</div>
       </div>
     `;
 
@@ -1608,7 +1617,7 @@ function updatePickCardsEntry(show) {
   const el = document.createElement('div');
   el.id = 'narration-pick-entry';
   el.className = 'narration-line narration-pick-entry narration-line-clickable line-player';
-  el.textContent = '👉 Pick two cards';
+  el.textContent = I18N.t('log.pickTwo');
   el.onclick = showDraftPopup;
   currentTurnGroup.insertBefore(el, currentTurnGroup.firstChild.nextSibling);
 }
@@ -1665,8 +1674,8 @@ function confirmDraft() {
   activeTutorial?.actionDone();
   hideDraftPopup();
   // The virus's actions this turn go under one "Virus" header in the log.
-  appendNarrationLine('Virus', 'line-player line-player-header', { startGroup: true, groupCls: 'line-player' });
-  appendNarrationLine('Drafted cards', 'line-player', { insertAfterHeader: true });
+  appendNarrationLine(I18N.t('log.virus'), 'line-player line-player-header', { startGroup: true, groupCls: 'line-player' });
+  appendNarrationLine(I18N.t('log.draftedCards'), 'line-player', { insertAfterHeader: true });
   renderGame();
 }
 
@@ -1978,19 +1987,19 @@ function onCellClick(tissue, col, row) {
 // from a Replication Boost (0 at max speed).
 function formatCardPlayText(card, target, result, speedDelta) {
   switch (card.id) {
-    case 'infect-horizontal': return 'Played horizontal spread';
-    case 'infect-vertical': return 'Played vertical spread';
+    case 'infect-horizontal': return I18N.t('log.played.horizontal');
+    case 'infect-vertical': return I18N.t('log.played.vertical');
     case 'spread-speed-plus':
       return speedDelta
-        ? `Played replication boost +${STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT} for 1 turn`
-        : `Played replication boost — already at maximum speed, no effect`;
-    case 'latency': return 'Played latency - activates next turn';
+        ? I18N.t('log.played.boost', { n: STEALTH_CONFIG.REPLICATION_BOOST.AMOUNT })
+        : I18N.t('log.played.boostMax');
+    case 'latency': return I18N.t('log.played.latency');
     case 'antibody-escape-lung':
     case 'antibody-escape-liver':
     case 'antibody-escape-intestine':
       // Targets the tissue printed on the card.
-      return `Played antibody escape (${card.requiresTissue || target.tissue})`;
-    case 'activate-tregs': return 'Played T reg activation - immune system limited to 1 card next turn';
+      return I18N.t('log.played.antibodyEscape', { organ: _organMid(card.requiresTissue || target.tissue) });
+    case 'activate-tregs': return I18N.t('log.played.tregs');
     default: return result.text;
   }
 }
@@ -2077,7 +2086,7 @@ function renderEndScreen() {
   const won = activeGame.state === 'won';
   const tutorial = !!activeGame.isTutorial;
   const titleText = document.getElementById('end-title-text');
-  titleText.textContent = won ? (tutorial ? 'Tutorial Complete' : 'You Win') : 'Game Over';
+  titleText.textContent = I18N.t(won ? (tutorial ? 'end.tutorialComplete' : 'end.youWin') : 'end.gameOver');
   titleText.classList.toggle('win', won);
   titleText.classList.toggle('lose', !won);
 
@@ -2085,11 +2094,11 @@ function renderEndScreen() {
   // tutorial (otherwise hidden, so it adds no gap).
   const endCopy = document.getElementById('end-copy');
   endCopy.textContent = won
-    ? (tutorial ? 'Ready for a real mission?' : '')
-    : 'The infection has been stopped by the immune system. Quite good that we have such a powerful system to protect us from pesky pathogens!';
+    ? (tutorial ? I18N.t('end.readyForReal') : '')
+    : I18N.t('end.lostText');
   endCopy.style.display = endCopy.textContent ? '' : 'none';
   // The tutorial goes on to a real mission, not another practice run.
-  document.getElementById('end-play-again-label').textContent = tutorial ? 'Real Mission' : 'Play Again';
+  document.getElementById('end-play-again-label').textContent = I18N.t(tutorial ? 'end.realMission' : 'end.playAgain');
 
   // Score block on a win only (not in the tutorial). isNewHighScore was
   // recorded when the score was saved (the stored best has been
@@ -2144,7 +2153,7 @@ function alignEndScreenBoard() {
 // mission is still in progress (a one-tap header button is easy to hit).
 function restartMission() {
   if (!activeGame) return;
-  const question = activeGame.isTutorial ? 'Leave the tutorial?' : 'Restart? This mission will be lost.';
+  const question = I18N.t(activeGame.isTutorial ? 'tutorial.leaveQuestion' : 'end.restartQuestion');
   if (activeGame.state === 'playing' && !confirm(question)) return;
   exitMission();
 }

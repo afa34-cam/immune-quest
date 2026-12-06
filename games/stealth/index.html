@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stealth Mission — Immune Quest</title>
+<!-- The game's words in the player's language: loads locales/*.js and t() -->
+<script src="../../lib/i18n.js?cachebust=231"></script>
 <link rel="icon" type="image/png" href="../../assets/icons/app-icon.png">
 <link rel="apple-touch-icon" href="../../assets/icons/app-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?cachebust=228">
+<link rel="stylesheet" href="../shared/ui.css?cachebust=231">
 <style>
   /* ═══════════════════════════════════════════════════════════════
      STEALTH MISSION — page styles
@@ -1536,7 +1538,7 @@
      (checkViewportGate(), game-ui.js). -->
 <div class="orientation-lock">
   <div class="orientation-lock-icon">↻</div>
-  <div class="orientation-lock-text">Rotate your device to landscape<br>to play Stealth Mission.</div>
+  <div class="orientation-lock-text" data-i18n="gate.rotateStealth">Rotate your device to landscape<br>to play Stealth Mission.</div>
 </div>
 
 <!-- Header (filled in by games/shared/ui.js) -->
@@ -1548,19 +1550,19 @@
   <!-- ═══ SELECT SCREEN ═══ -->
   <div id="select-screen">
     <div class="intro">
-      <div class="eyebrow">Play as the pathogen</div>
-      <h1>Choose your virus</h1>
-      <p class="sub">Can you sneak past the immune system? Every virus survives differently and has different traits. <br>Pick a virus or design your own. </p>
+      <div class="eyebrow" data-i18n="stealth.select.eyebrow">Play as the pathogen</div>
+      <h1 data-i18n="stealth.select.title">Choose your virus</h1>
+      <p class="sub" data-i18n="stealth.select.sub">Can you sneak past the immune system? Every virus survives differently and has different traits. <br>Pick a virus or design your own. </p>
     </div>
 
     <!-- Practice mission with Spike (tutorial.js). -->
     <button class="tutorial-start" onclick="startTutorial()">
       <span class="tutorial-start-face" id="tutorial-start-face"></span>
       <span class="tutorial-start-text">
-        <span class="tutorial-start-title">New here? Play the tutorial</span>
-        <span class="tutorial-start-sub">Spike the virion shows you how to play Stealth Mission</span>
+        <span class="tutorial-start-title" data-i18n="stealth.select.tutorialTitle">New here? Play the tutorial</span>
+        <span class="tutorial-start-sub" data-i18n="stealth.select.tutorialSub">Spike the virion shows you how to play Stealth Mission</span>
       </span>
-      <span class="tutorial-start-go">Play <span class="tutorial-start-go-icon"></span></span>
+      <span class="tutorial-start-go"><span data-i18n="stealth.select.tutorialPlay">Play</span> <span class="tutorial-start-go-icon"></span></span>
     </button>
 
     <div class="virus-grid" id="virus-grid"></div>
@@ -1571,7 +1573,7 @@
     <div class="detail" id="virus-detail">
       <div class="detail-top">
         <div class="detail-title" id="virus-detail-title"></div>
-        <button class="deploy-btn" id="deploy-btn" onclick="deploy()">Start Mission ▶</button>
+        <button class="deploy-btn" id="deploy-btn" onclick="deploy()" data-i18n="stealth.select.start">Start Mission ▶</button>
       </div>
       <div class="detail-body">
         <div class="detail-traits" id="virus-detail-traits"></div>
@@ -1621,7 +1623,7 @@
         <div class="virus-banner-top" id="virus-banner-top"></div>
 
         <div class="hand-panel" id="hand-panel">
-          <span class="banner-label banner-label-side">Cards<br>In Hand</span>
+          <span class="banner-label banner-label-side" data-i18n="banner.cardsInHand">Cards<br>In Hand</span>
           <!-- Hint/error text lives in its own banner beside this one
                (#hint-banner) so the cards get this banner's full height. -->
           <div class="hand-panel-body">
@@ -1632,9 +1634,9 @@
               <div class="panel-controls">
                 <!-- Shown while the draft pop-up is closed with an offer
                      pending (updatePickCardsButton(), game-ui.js). -->
-                <button class="btn btn-pick" id="pick-cards-btn" onclick="showDraftPopup()" style="display:none;">👉 Pick Cards</button>
-                <button class="btn btn-trade" id="trade-btn" onclick="openTradeModal()" title="Trade 3 cards for 1 of your choice">Trade 3▸1</button>
-                <button class="btn btn-primary" id="end-turn-btn" onclick="endStealthTurn()">End Turn</button>
+                <button class="btn btn-pick" id="pick-cards-btn" onclick="showDraftPopup()" style="display:none;" data-i18n="stealth.btn.pickCards">👉 Pick Cards</button>
+                <button class="btn btn-trade" id="trade-btn" onclick="openTradeModal()" title="Trade 3 cards for 1 of your choice" data-i18n-title="stealth.btn.tradeTitle" data-i18n="stealth.btn.trade">Trade 3▸1</button>
+                <button class="btn btn-primary" id="end-turn-btn" onclick="endStealthTurn()" data-i18n="stealth.btn.endTurn">End Turn</button>
               </div>
             </div>
           </div>
@@ -1649,8 +1651,8 @@
              .game-left-col), no backdrop; closes itself, or via ✕. -->
         <div class="mutation-toast" id="mutation-toast">
           <div class="mutation-toast-header">
-            <span class="mutation-toast-title">Mutation</span>
-            <button class="mutation-toast-close" onclick="hideMutationToast()" title="Dismiss" aria-label="Dismiss">✕</button>
+            <span class="mutation-toast-title" data-i18n="phase.mutation">Mutation</span>
+            <button class="mutation-toast-close" onclick="hideMutationToast()" title="Dismiss" aria-label="Dismiss" data-i18n-title="common.dismiss" data-i18n-aria-label="common.dismiss">✕</button>
           </div>
           <div class="mutation-toast-body">
             <div id="mutation-toast-card"></div>
@@ -1666,9 +1668,9 @@
       <!-- Mission log, right of the board. Collapsed to a tab by default;
            the header opens/closes it (toggleNarration()). -->
       <div class="narration-col collapsed" id="narration-col">
-        <button class="narration-toggle" id="narration-toggle" onclick="toggleNarration()" aria-expanded="false" title="Show mission log">
+        <button class="narration-toggle" id="narration-toggle" onclick="toggleNarration()" aria-expanded="false" title="Show mission log" data-i18n-title="log.show">
           <span class="narration-toggle-icon" aria-hidden="true"></span>
-          <span class="narration-title">Mission Log</span>
+          <span class="narration-title" data-i18n="log.title">Mission Log</span>
           <span class="narration-unread" aria-hidden="true"></span>
         </button>
         <div class="narration-feed" id="narration-feed"></div>
@@ -1686,13 +1688,13 @@
         <p id="end-copy"></p>
         <!-- Score block (wins only); the badge shows on a new high score. -->
         <div class="end-score-block" id="end-score-block">
-          <div class="end-score-label">Final Score</div>
+          <div class="end-score-label" data-i18n="end.finalScore">Final Score</div>
           <div class="end-score-value" id="end-score-value"></div>
-          <div class="end-score-badge" id="end-score-badge">★ New High Score!</div>
+          <div class="end-score-badge" id="end-score-badge" data-i18n="end.newHighScore">★ New High Score!</div>
         </div>
         <div class="end-screen-buttons">
-          <div class="back-btn" onclick="backToPlatform(STEALTH_GAME_CONFIG.backLinkHref)"><span class="back-btn-icon icon-back"></span> To Patient</div>
-          <div class="back-btn" onclick="exitMission()"><span class="back-btn-icon icon-restart"></span> <span id="end-play-again-label">Play Again</span></div>
+          <div class="back-btn" onclick="backToPlatform(STEALTH_GAME_CONFIG.backLinkHref)"><span class="back-btn-icon icon-back"></span> <span data-i18n="end.toPatient">To Patient</span></div>
+          <div class="back-btn" onclick="exitMission()"><span class="back-btn-icon icon-restart"></span> <span id="end-play-again-label" data-i18n="end.playAgain">Play Again</span></div>
         </div>
       </div>
     </div>
@@ -1702,8 +1704,8 @@
     <div class="draft-popup-overlay" id="draft-popup-overlay" onclick="if(event.target===this) hideDraftPopup()">
       <div class="draft-popup">
         <div class="panel-header">
-          <span class="banner-label">Select two cards to take in hand</span>
-          <button class="modal-close draft-minimise" onclick="hideDraftPopup()" title="Minimise" aria-label="Minimise"><span class="draft-minimise-icon" aria-hidden="true"></span></button>
+          <span class="banner-label" data-i18n="stealth.draft.title">Select two cards to take in hand</span>
+          <button class="modal-close draft-minimise" onclick="hideDraftPopup()" title="Minimise" aria-label="Minimise" data-i18n-title="gameWindow.minimiseTitle" data-i18n-aria-label="gameWindow.minimiseTitle"><span class="draft-minimise-icon" aria-hidden="true"></span></button>
         </div>
         <div class="panel-row">
           <div class="scroll-arrow scroll-arrow-back" id="draft-cards-arrow-back">◂</div>
@@ -1711,7 +1713,7 @@
           <div class="scroll-arrow" id="draft-cards-arrow">▸</div>
         </div>
         <div class="draft-popup-footer">
-          <button class="btn btn-primary" id="draft-confirm" disabled onclick="confirmDraft()">Select</button>
+          <button class="btn btn-primary" id="draft-confirm" disabled onclick="confirmDraft()" data-i18n="stealth.draft.select">Select</button>
         </div>
       </div>
     </div>
@@ -1722,13 +1724,13 @@
     <div class="draft-popup-overlay" id="trade-popup-overlay" onclick="if(event.target===this) hideTradeModal()">
       <div class="draft-popup trade-popup">
         <div class="panel-header">
-          <span class="banner-label">Trade 3 cards for 1 of choice</span>
-          <button class="modal-close" onclick="hideTradeModal()" title="Close" aria-label="Close">✕</button>
+          <span class="banner-label" data-i18n="stealth.trade.title">Trade 3 cards for 1 of choice</span>
+          <button class="modal-close" onclick="hideTradeModal()" title="Close" aria-label="Close" data-i18n-title="common.close" data-i18n-aria-label="common.close">✕</button>
         </div>
         <!-- Two tabs (give / receive), each a wrapping card grid. -->
         <div class="trade-tabs">
-          <button class="trade-tab" id="trade-tab-give" onclick="switchTradeTab('give')">Hand in 3 cards</button>
-          <button class="trade-tab" id="trade-tab-receive" onclick="switchTradeTab('receive')">Receive 1</button>
+          <button class="trade-tab" id="trade-tab-give" onclick="switchTradeTab('give')" data-i18n="stealth.trade.give">Hand in 3 cards</button>
+          <button class="trade-tab" id="trade-tab-receive" onclick="switchTradeTab('receive')" data-i18n="stealth.trade.receive">Receive 1</button>
         </div>
         <div class="trade-tab-panel" id="trade-tab-panel-give">
           <div class="draft-cards trade-cards-grid" id="trade-give-cards"></div>
@@ -1737,7 +1739,7 @@
           <div class="draft-cards trade-cards-grid" id="trade-receive-cards"></div>
         </div>
         <div class="draft-popup-footer">
-          <button class="btn btn-primary" id="trade-confirm" disabled onclick="confirmTrade()">Trade</button>
+          <button class="btn btn-primary" id="trade-confirm" disabled onclick="confirmTrade()" data-i18n="stealth.trade.confirm">Trade</button>
         </div>
       </div>
     </div>
@@ -1753,11 +1755,11 @@
     <div class="card-info-text">
       <div class="card-info-title" id="card-info-title"></div>
       <div class="card-info-section">
-        <div class="card-info-subheader">In This Game</div>
+        <div class="card-info-subheader" data-i18n="stealth.cardInfo.inThisGame">In This Game</div>
         <div class="card-info-desc" id="card-info-game-text"></div>
       </div>
       <div class="card-info-section">
-        <div class="card-info-subheader">The Biology</div>
+        <div class="card-info-subheader" data-i18n="stealth.cardInfo.biology">The Biology</div>
         <div class="card-info-desc" id="card-info-bio-text"></div>
       </div>
     </div>
@@ -1768,31 +1770,31 @@
 <div class="modal-overlay" id="builder-modal">
   <div class="builder-modal">
     <div class="modal-header">
-      <div class="modal-title">Design Your Virus</div>
+      <div class="modal-title" data-i18n="builder.title">Design Your Virus</div>
       <button class="modal-close" onclick="closeBuilder()">✕</button>
     </div>
     <div class="modal-body">
       <div class="builder-tabs">
-        <button class="tab-btn active" onclick="switchTab('tropism')">1. Organ</button>
-        <button class="tab-btn" onclick="switchTab('replication')">2. Replication speed</button>
-        <button class="tab-btn" onclick="switchTab('mutation')">3. Mutation rate</button>
-        <button class="tab-btn" onclick="switchTab('abilities')">4. Immune Evasion</button>
-        <button class="tab-btn" onclick="switchTab('identity')">5. Save</button>
+        <button class="tab-btn active" onclick="switchTab('tropism')" data-i18n="builder.tab.organ">1. Organ</button>
+        <button class="tab-btn" onclick="switchTab('replication')" data-i18n="builder.tab.speed">2. Replication speed</button>
+        <button class="tab-btn" onclick="switchTab('mutation')" data-i18n="builder.tab.mutation">3. Mutation rate</button>
+        <button class="tab-btn" onclick="switchTab('abilities')" data-i18n="builder.tab.evasion">4. Immune Evasion</button>
+        <button class="tab-btn" onclick="switchTab('identity')" data-i18n="builder.tab.save">5. Save</button>
       </div>
 
       <!-- Fixed height (tallest tab), so the modal doesn't jump between tabs. -->
       <div class="builder-tab-panels">
         <div class="tab-content active" id="tab-tropism">
           <div class="form-group">
-            <div class="form-label">Which tissue(s) can the virus infect?</div>
-            <div class="builder-hint">Select 1, 2 or 3</div>
+            <div class="form-label" data-i18n="builder.organ.question">Which tissue(s) can the virus infect?</div>
+            <div class="builder-hint" data-i18n="builder.organ.hint">Select 1, 2 or 3</div>
             <div class="builder-card-row" id="tropism-cards"></div>
           </div>
         </div>
 
         <div class="tab-content" id="tab-replication">
           <div class="form-group">
-            <div class="form-label">How quickly does the virus spread?</div>
+            <div class="form-label" data-i18n="builder.speed.question">How quickly does the virus spread?</div>
             <div class="slider-row">
               <input type="range" id="speed-slider" min="1" max="10" value="5" onchange="updateSpeed()">
               <div class="slider-value" id="speed-value">5</div>
@@ -1803,30 +1805,30 @@
 
         <div class="tab-content" id="tab-mutation">
           <div class="form-group">
-            <div class="form-label">How quickly does the virus mutate?</div>
-            <div class="builder-hint">Mutations can be helpful to gain cards to fight the immune system. But be careful, mutations are random and can also mean that you lose useful cards!</div>
+            <div class="form-label" data-i18n="builder.mutation.question">How quickly does the virus mutate?</div>
+            <div class="builder-hint" data-i18n="builder.mutation.hint">Mutations can be helpful to gain cards to fight the immune system. But be careful, mutations are random and can also mean that you lose useful cards!</div>
             <div class="slider-row">
               <input type="range" id="mutation-slider" min="0" max="2" step="1" value="0" oninput="updateMutationSlider()">
-              <div class="slider-value" id="mutation-value">Low</div>
+              <div class="slider-value" id="mutation-value" data-i18n="virus.mutationLevel.low">Low</div>
             </div>
           </div>
         </div>
 
         <div class="tab-content" id="tab-abilities">
           <div class="form-group">
-            <div class="form-label">Which special abilities does the virus have to hold the immune system off?</div>
-            <div class="builder-hint">Choose 1 or 2 cards.</div>
+            <div class="form-label" data-i18n="builder.evasion.question">Which special abilities does the virus have to hold the immune system off?</div>
+            <div class="builder-hint" data-i18n="builder.evasion.hint">Choose 1 or 2 cards.</div>
             <div class="builder-card-row" id="ability-cards"></div>
           </div>
         </div>
 
         <div class="tab-content" id="tab-identity">
           <div class="form-group">
-            <div class="form-label">Virus Name</div>
-            <input type="text" id="virus-name" class="text-input" maxlength="20" placeholder="e.g., Ghost Strain, Night Shift..." oninput="builderState.name = this.value; updateBuilderValidity();">
+            <div class="form-label" data-i18n="builder.name.label">Virus Name</div>
+            <input type="text" id="virus-name" class="text-input" maxlength="20" placeholder="e.g., Ghost Strain, Night Shift..." data-i18n-placeholder="builder.name.placeholder" oninput="builderState.name = this.value; updateBuilderValidity();">
           </div>
           <div class="form-group">
-            <div class="form-label">Choose an icon</div>
+            <div class="form-label" data-i18n="builder.icon.label">Choose an icon</div>
             <div class="emoji-selector" id="emoji-selector"></div>
           </div>
         </div>
@@ -1834,8 +1836,8 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn" id="builder-next-btn" onclick="goToNextTab()">Next →</button>
-      <button class="btn btn-primary" id="builder-save-btn" onclick="saveCustomVirus()">Save</button>
+      <button class="btn" id="builder-next-btn" onclick="goToNextTab()" data-i18n="tour.next">Next →</button>
+      <button class="btn btn-primary" id="builder-save-btn" onclick="saveCustomVirus()" data-i18n="builder.save">Save</button>
     </div>
   </div>
 </div>
@@ -1855,7 +1857,7 @@
 <div class="help-overlay" id="help-overlay">
   <div class="help-panel">
     <div class="help-header">
-      <div class="help-title">WELCOME TO STEALTH MISSION</div>
+      <div class="help-title" data-i18n="help.title">WELCOME TO STEALTH MISSION</div>
       <button class="help-close" onclick="closeHelp()">✕</button>
     </div>
     <div class="help-body" id="help-body"></div>
@@ -1868,14 +1870,17 @@
 
 <!-- Header/menu settings for games/shared/ui.js -->
 <script>
+// Translate the page's own text (data-i18n attributes) first.
+I18N.apply(document);
+document.title = I18N.t('stealth.pageTitle');
+
 const STEALTH_GAME_CONFIG = {
-  gameTitle: 'Stealth Mission',
-  gameLogo: 'STEALTH<span>MISSION</span>',
+  gameLogo: I18N.logo('stealth.title'),
   gameLogoColor: 'var(--stealth)',
   gameLogoSpanColor: 'var(--muted)',
   gameAccentColor: 'var(--stealth)',
   showBackLink: true,
-  backLinkText: '← IMMUNE QUEST',
+  backLinkText: I18N.t('stealth.backLink'),
   backLinkHref: '../../index.html',
   showHelpButton: true,
   showMenuButton: true,
@@ -1891,16 +1896,16 @@ const STEALTH_GAME_CONFIG = {
 };
 </script>
 
-<script src="../shared/ui.js?cachebust=228"></script>
+<script src="../shared/ui.js?cachebust=231"></script>
 
 <!-- Mission engine -->
-<script src="config.js?cachebust=228"></script>
-<script src="board.js?cachebust=228"></script>
-<script src="cards.js?cachebust=228"></script>
-<script src="game.js?cachebust=228"></script>
-<script src="game-ui.js?cachebust=228"></script>
-<script src="tutorial-game.js?cachebust=228"></script>
-<script src="tutorial.js?cachebust=228"></script>
+<script src="config.js?cachebust=231"></script>
+<script src="board.js?cachebust=231"></script>
+<script src="cards.js?cachebust=231"></script>
+<script src="game.js?cachebust=231"></script>
+<script src="game-ui.js?cachebust=231"></script>
+<script src="tutorial-game.js?cachebust=231"></script>
+<script src="tutorial.js?cachebust=231"></script>
 
 <script>
 // Build the shared header and menu.
@@ -1909,54 +1914,64 @@ initUI(STEALTH_GAME_CONFIG);
 // ════════════════════════════════════════════════
 //  VIRUS CARD LIBRARY
 // ════════════════════════════════════════════════
-const VIRUS_CARDS = {
-  'lung-tropism': { icon: '🫁', name: 'Lung Tropism', desc: 'Virus infects cells in the lung.' },
-  'liver-tropism': { icon: '🟢', name: 'Liver Tropism', desc: 'Virus infects cells in the liver.' },
-  'intestine-tropism': { icon: '💩', name: 'Intestine Tropism', desc: 'Virus infects cells in the intestine.' },
-  'infect-horizontal': { icon: '↔️', name: 'Horizontal Spread', desc: 'Infect a random healthy cell next to an already-infected cell in the same row.' },
-  'infect-vertical': { icon: '⬇️', name: 'Vertical Spread', desc: 'Infect a random healthy cell directly below an already-infected cell.' },
-  'spread-speed-plus': { icon: '⚡', name: 'Replication Boost +1', desc: 'Increases the replication speed by +1 for the next spread phase. Stacks if played more than once in the same turn.' },
-  'latency': { icon: '😴', name: 'Latency', desc: 'Place a dormant cell. This is invisible to the immune system and wakes and infects nearby cells in the spread phase of a later turn. Must be placed within two rows of the current infection front.' },
-  'cytokine-neutralise-blue': { icon: '🔕', name: 'Cytokine Neutralisation (Blue)', desc: 'Remove a block of Blue cytokines from cells.' },
-  'cytokine-neutralise-orange': { icon: '🔕', name: 'Cytokine Neutralisation (Orange)', desc: 'Remove a block of Orange cytokines from cells.' },
-  'cytokine-neutralise-red': { icon: '🔕', name: 'Cytokine Neutralisation (Red)', desc: 'Remove a block of Red cytokines from cells.' },
-  'activate-tregs': { icon: '🤐', name: 'Activate Tregs', desc: 'The immune system can only play 1 card on its next turn.' },
-  'antibody-escape-lung': { icon: '🛡️', name: 'Antibody Escape: Lung', desc: 'Remove all antibodies in Lung.' },
-  'antibody-escape-liver': { icon: '🛡️', name: 'Antibody Escape: Liver', desc: 'Remove all antibodies in Liver.' },
-  'antibody-escape-intestine': { icon: '🛡️', name: 'Antibody Escape: Intestine', desc: 'Remove all antibodies in Intestine.' },
-  'mhc1-downreg-lung': { icon: '🚫', name: 'T-Cell Evasion: Lung', desc: 'Primes a hidden defence in Lung for 1 turn. The next T cell card the immune system plays here in that time is fully cancelled.' },
-  'mhc1-downreg-liver': { icon: '🚫', name: 'T-Cell Evasion: Liver', desc: 'Primes a hidden defence in Liver for 1 turn. The next T cell card the immune system plays here in that time is fully cancelled.' },
-  'mhc1-downreg-intestine': { icon: '🚫', name: 'T-Cell Evasion: Intestine', desc: 'Primes a hidden defence in Intestine for 1 turn. The next T cell card the immune system plays here in that time is fully cancelled.' },
-  'antigenic-drift': { icon: '🧬', name: 'Antigenic Drift', desc: 'The virus\'s surface proteins mutate often. Gain Antibody Escape cards more frequently.' },
-  // Mutation-toast card only (a speed_loss mutation has no playable card).
-  'replication-loss': { icon: '⚡', name: 'Replication Loss', desc: 'The virus\'s replication speed decreases by -1.' },
-  // Builder-only marker for all three T-Cell Evasion cards (expanded in
-  // generateDeck()).
-  'mhc1-downreg': { icon: '🚫', name: 'T-Cell Evasion', desc: 'Increased chance of a T cell Evasion card. This card primes a hidden defence for 1 turn. The next T cell card the immune system plays in that time is fully cancelled.' },
-};
+const VIRUS_CARDS = (() => {
+  const T = I18N.t;
+  const organ = x => T('organ.' + x), organMid = x => T('organ.' + x + '.mid');
+  const colour = c => T('colour.' + c);
+  const evasionTurns = T('common.turns', { n: STEALTH_CONFIG.IMMUNE.MHC_EVASION_TURNS });
+  const cards = {};
+  ['lung', 'liver', 'intestine'].forEach(x => {
+    cards[`${x}-tropism`] = { icon: { lung: '🫁', liver: '🟢', intestine: '💩' }[x], name: T('card.tropism.name', { organ: organ(x) }), desc: T('card.tropism.effect', { organ: organMid(x) }) };
+  });
+  Object.assign(cards, {
+    'infect-horizontal': { icon: '↔️', name: T('card.horizontalSpread.name'), desc: T('card.horizontalSpread.effect') },
+    'infect-vertical': { icon: '⬇️', name: T('card.verticalSpread.name'), desc: T('card.verticalSpread.effect') },
+    'spread-speed-plus': { icon: '⚡', name: T('card.replicationBoost.name'), desc: T('card.replicationBoost.effect', { n: 1 }) },
+    'latency': { icon: '😴', name: T('card.latency.name'), desc: T('card.latency.effect') },
+  });
+  ['blue', 'orange', 'red'].forEach(c => {
+    cards[`cytokine-neutralise-${c}`] = { icon: '🔕', name: T('card.cytokineNeutralise.name', { colour: colour(c) }), desc: T('card.cytokineNeutralise.effect', { colour: colour(c) }) };
+  });
+  cards['activate-tregs'] = { icon: '🤐', name: T('card.activateTregs.name'), desc: T('card.activateTregs.effect') };
+  ['lung', 'liver', 'intestine'].forEach(x => {
+    cards[`antibody-escape-${x}`] = { icon: '🛡️', name: T('card.antibodyEscape.name', { organ: organ(x) }), desc: T('card.antibodyEscape.effect', { organ: organ(x) }) };
+  });
+  ['lung', 'liver', 'intestine'].forEach(x => {
+    cards[`mhc1-downreg-${x}`] = { icon: '🚫', name: T('card.tCellEvasion.name', { organ: organ(x) }), desc: T('card.tCellEvasion.effect', { organ: organMid(x), turns: evasionTurns }) };
+  });
+  Object.assign(cards, {
+    'antigenic-drift': { icon: '🧬', name: T('card.antigenicDrift.name'), desc: T('card.antigenicDrift.effect') },
+    // Mutation-toast card only (a speed_loss mutation has no playable card).
+    'replication-loss': { icon: '⚡', name: T('card.replicationLoss.name'), desc: T('card.replicationLoss.effect') },
+    // Builder-only marker for all three T-Cell Evasion cards (expanded in
+    // generateDeck()).
+    'mhc1-downreg': { icon: '🚫', name: T('card.tCellEvasionAny.name'), desc: T('card.tCellEvasionAny.effect', { turns: evasionTurns }) },
+  });
+  return cards;
+})();
 
 function getCard(cardId){ return VIRUS_CARDS[cardId]; }
 
 const PRESETS = [
   {
-    id:'influenza', icon:'🦠', iconImg:'assets/build-virus/influenza_virus.svg', name:'Influenza virus', tagline:'The Shapeshifter',
+    id:'influenza', icon:'🦠', iconImg:'assets/build-virus/influenza_virus.svg', name:I18N.t('virus.influenza.name'), tagline:I18N.t('virus.influenza.tagline'),
     color:'#ff4d6d',
-    info:'A respiratory virus that mutates quickly, which is why the flu vaccine needs to be updated most years.',
-    infoLong:'Influenza virus spreads through respiratory droplets when an infected person coughs, sneezes, or talks. It targets cells in the nose, throat, and lungs.\n\nThe virus’s surface proteins mutate frequently, which changes how the virus looks. The immune system’s antibodies can then no longer recognise the virus. This process is called antigenic drift and it’s why a new flu vaccine is made every year.\n\nMost healthy people recover within a week or two after getting infected, but influenza virus can cause serious complications in young children, older adults, and people with weakened immune systems.',
+    info:I18N.t('virus.influenza.info'),
+    infoLong:I18N.t('virus.influenza.infoLong'),
     tissue:['lung-tropism'], replication: 6, mutation:'high', abilities:['antigenic-drift', 'mhc1-downreg']
   },
   {
-    id:'norovirus', icon:'🤢', iconImg:'assets/build-virus/norovirus.svg', name:'Norovirus', tagline:'The Vomiting Bug',
+    id:'norovirus', icon:'🤢', iconImg:'assets/build-virus/norovirus.svg', name:I18N.t('virus.norovirus.name'), tagline:I18N.t('virus.norovirus.tagline'),
     color:'#00e5ff',
-    info:'A highly contagious virus that infects the gut and causes vomiting and diarrhoea.',
-    infoLong:'Norovirus is one of the most contagious viruses known, as little as 18 virus particles can cause an infection! Norovirus can be spread by accidentally swallowing tiny particles of faeces (poop 💩) or vomit 🤮 from an infected person. This can happen through contaminated food, water or surfaces.\n\nSymptoms (vomiting, diarrhoea, stomach cramps) usually appear within 12–48 hours and most people will make a full recovery in 2 to 3 days without needing medicine. Norovirus can be spread for 2 weeks or more after you feel better! There is currently no vaccine available. To stop norovirus spreading, you should wash your hands thoroughly after using the toilet, after contact with a sick individual, and before preparing and eating food.',
+    info:I18N.t('virus.norovirus.info'),
+    infoLong:I18N.t('virus.norovirus.infoLong'),
     tissue:['intestine-tropism'], replication: 8, mutation:'low', abilities:['activate-tregs']
   },
   {
-    id:'hepatitis', icon:'🟡', iconImg:'assets/build-virus/hepatitis_virus.svg', name:'Hepatitis virus', tagline:'The Silent Intruder',
+    id:'hepatitis', icon:'🟡', iconImg:'assets/build-virus/hepatitis_virus.svg', name:I18N.t('virus.hepatitis.name'), tagline:I18N.t('virus.hepatitis.tagline'),
     color:'#39ff14',
-    info:'A family of viruses that target the liver, some causing lifelong chronic infection.',
-    infoLong:'"Hepatitis" means inflammation of the liver, and several unrelated virus families (Hepatitis A through E) can cause it. Some spread through contaminated food or water (like Hepatitis A), while others spread by contact with blood or bodily fluids (like Hepatitis B and C).\n\nSome hepatitis infections clear on their own, but others can persist for years. If left untreated, Hepatitis B and C virus can cause chronic liver failure and liver cancer. Chronic hepatitis is sometimes called a ‘silent’ disease because patients do not show symptoms until the disease is advanced.\n\nVaccines exist for Hepatitis A and B; antiviral treatments can manage or cure some chronic infections. Treatment cures Hepatitis C for most people.',
+    info:I18N.t('virus.hepatitis.info'),
+    infoLong:I18N.t('virus.hepatitis.infoLong'),
     tissue:['liver-tropism'], replication: 4, mutation:'medium', abilities:['latency', 'mhc1-downreg']
   }
 ];
@@ -1968,40 +1983,40 @@ const EMOJI_OPTIONS = ['🦠', '🧬', '💀','📛','🤢','👑','🧪','⚔�
 // ════════════════════════════════════════════════
 const HELP_STEPS = [
   {
-    title: 'Choose Your Virus',
-    desc: 'Each virus is different in where it infects, how it spreads, and how it interacts with the immune system. Pick or build a virus, then click Start Mission.',
+    title: I18N.t('help.step1.title'),
+    desc: I18N.t('help.step1.desc'),
   },
   {
-    title: 'Stealth Mission',
-    desc: 'To win Stealth Mission, the virus has to reach the bottom row of cells before it gets blocked in or eliminated by the immune system.',
+    title: I18N.t('help.step2.title'),
+    desc: I18N.t('help.step2.desc'),
   },
   {
-    title: 'Virus Spread',
-    desc: 'The game starts with the virus replicating and spreading in lung, liver and/or intestines. The replication speed of your virus determines how quickly the virus can spread. The tropism cards indicate which organs the virus can spread to.',
+    title: I18N.t('help.step3.title'),
+    desc: I18N.t('help.step3.desc'),
   },
   {
-    title: 'Immune Response',
-    desc: 'Next, the immune system will play cards to block your virus. You can see the active immune system cards above the game board. <br><br> Click on the info icon (?) to learn more about the card.',
+    title: I18N.t('help.step4.title'),
+    desc: I18N.t('help.step4.desc'),
   },
   {
-    title: 'Virus Mutation',
-    desc: 'During the mutation phase the virus can randomly gain OR lose cards. The frequency and kind of mutations will depend on the virus that you play with.',
+    title: I18N.t('help.step5.title'),
+    desc: I18N.t('help.step5.desc'),
   },
   {
-    title: 'Pick Cards',
-    desc: 'Now it is your turn. Pick two cards to take in hand. The virus cards in play and in hand are shown just below the game board.',
+    title: I18N.t('help.step6.title'),
+    desc: I18N.t('help.step6.desc'),
   },
   {
-    title: 'Play Cards',
-    desc: 'Deploy the cards to fight the immune system and maximise virus spread. You can play as few or many cards as you like. If you have 3 or more cards in hand, you can trade in 3 cards for a card of choice! <br><br> Click on the info icon (?) to learn more about the card.',
+    title: I18N.t('help.step7.title'),
+    desc: I18N.t('help.step7.desc'),
   },
   {
-    title: 'Repeat',
-    desc: 'Now it starts again: virus spread, immune response, virus mutation and your turn to pick and play cards',
+    title: I18N.t('help.step8.title'),
+    desc: I18N.t('help.step8.desc'),
   },
   {
-    title: 'Your Mission',
-    desc: 'The virus needs to reach the bottom row of cells before the immune system has completely blocked it in! <br><br>Good luck with your Stealth Mission 🥷🦠',
+    title: I18N.t('help.step9.title'),
+    desc: I18N.t('help.step9.desc'),
   },
   
 ];
@@ -2107,10 +2122,10 @@ function updateSpeed(){
   const speed = parseInt(document.getElementById('speed-slider').value);
   builderState.replication = speed;
   document.getElementById('speed-value').textContent = speed;
-  if(speed <= 3) document.getElementById('speed-desc').textContent = 'SLOW. The immune system can prepare, but the virus can collect many cards to fight the virus';
-  else if(speed <= 5) document.getElementById('speed-desc').textContent = 'MEDIUM. Steady virus spread.';
-  else if(speed <= 7) document.getElementById('speed-desc').textContent = 'FAST. Power through.';
-  else document.getElementById('speed-desc').textContent = 'SUPER FAST. Spread quickly to win, but the virus is also easily boxed in by the immune system';
+  if(speed <= 3) document.getElementById('speed-desc').textContent = I18N.t('builder.speed.slow');
+  else if(speed <= 5) document.getElementById('speed-desc').textContent = I18N.t('builder.speed.medium');
+  else if(speed <= 7) document.getElementById('speed-desc').textContent = I18N.t('builder.speed.fast');
+  else document.getElementById('speed-desc').textContent = I18N.t('builder.speed.superFast');
 }
 
 // Mutation rate slider positions 0–2 → rate name.
@@ -2119,7 +2134,7 @@ const MUTATION_LEVELS = ['low', 'medium', 'high'];
 function setMutation(rate){
   builderState.mutation = rate;
   document.getElementById('mutation-slider').value = MUTATION_LEVELS.indexOf(rate);
-  document.getElementById('mutation-value').textContent = _cap(rate);
+  document.getElementById('mutation-value').textContent = I18N.t('virus.mutationLevel.' + rate);
 }
 
 function updateMutationSlider(){
@@ -2214,14 +2229,14 @@ function closeBuilder(){
 }
 
 function saveCustomVirus(){
-  if(!builderState.tissue.length){ alert('Please select at least one tissue'); return; }
-  if(!builderState.name.trim()){ alert('Please name your virus'); return; }
+  if(!builderState.tissue.length){ alert(I18N.t('builder.needTissue')); return; }
+  if(!builderState.name.trim()){ alert(I18N.t('builder.needName')); return; }
 
   const customVirus = {
     id: 'custom_' + Date.now(),
     icon: builderState.emoji,
     name: builderState.name,
-    tagline: 'Built By Me',
+    tagline: 'Built By Me', // stored; shown as virus.custom.tagline
     tissue: builderState.tissue,
     replication: builderState.replication,
     mutation: builderState.mutation,
@@ -2259,11 +2274,11 @@ function renderViruses(){
   newCard.className = 'vcard-compact new-virus-compact' + (atLimit ? ' disabled' : '');
   newCard.style.setProperty('--virus-color', '#ff9d3f');
   if(atLimit){
-    newCard.title = `Delete a custom virus before designing a new one (max ${MAX_CUSTOM_VIRUSES}).`;
+    newCard.title = I18N.t('builder.atLimit', { n: MAX_CUSTOM_VIRUSES });
   } else {
     newCard.onclick = openBuilder;
   }
-  newCard.innerHTML = `<span class="vcard-compact-icon">+</span> Design New`;
+  newCard.innerHTML = `<span class="vcard-compact-icon">+</span> ${I18N.t('builder.designNew')}`;
   customRow.appendChild(newCard);
 
   // Keep the detail panel in sync with the selection (hidden when nothing
@@ -2314,13 +2329,13 @@ function createVirusCard(virus){
   // Real-world blurb + "Learn more".
   const infoHtml = virus.info ? `
     <div class="vcard-sub">${virus.info}</div>
-    <button class="vcard-info-btn" onclick="openVirusInfo('${virus.id}', event)">ⓘ Learn more</button>
+    <button class="vcard-info-btn" onclick="openVirusInfo('${virus.id}', event)">ⓘ ${I18N.t('virus.learnMore')}</button>
   ` : '';
 
   // The small (i) replaces "Learn more" in the compact cards (see
   // .virus-picked).
   const miniInfoHtml = virus.info
-    ? `<button class="vcard-info-mini" onclick="openVirusInfo('${virus.id}', event)" title="Learn more" aria-label="Learn more about ${virus.name}">i</button>`
+    ? `<button class="vcard-info-mini" onclick="openVirusInfo('${virus.id}', event)" title="${I18N.t('virus.learnMore')}" aria-label="${I18N.t('virus.learnMoreAbout', { name: virus.name })}">i</button>`
     : '';
   card.innerHTML = `
     <div class="vcard-head">${iconHtml}<div class="vcard-name">${virus.name}</div>${miniInfoHtml}</div>
@@ -2363,15 +2378,16 @@ function selectVirus(id){
   // Preview shows the starting loadout only (tropism + abilities); the
   // rest of the deck is discovered during the mission.
   const deck = [...selectedVirus.tissue, ...(selectedVirus.abilities || [])];
-  const sub = selectedVirus.sub || selectedVirus.tagline;
+  // Custom viruses stored their tagline in English: show it translated.
+  const sub = String(selectedVirus.id).startsWith('custom_') ? I18N.t('virus.custom.tagline') : (selectedVirus.sub || selectedVirus.tagline);
   const detail = document.getElementById('virus-detail');
   // Presets have their own colour; custom viruses use orange.
   detail.style.setProperty('--virus-color', selectedVirus.color || '#ff9d3f');
   document.getElementById('virus-detail-title').textContent = `${selectedVirus.name} — ${sub}`;
   // Same markup as the in-game virus panel, so it looks identical.
   document.getElementById('virus-detail-traits').innerHTML = `
-    <div class="virus-info-panel-speed"><span class="virus-info-panel-label">Replication Speed</span> <span class="virus-info-panel-speed-value">${selectedVirus.replication}</span></div>
-    <div class="virus-info-panel-mutation"><span class="virus-info-panel-label">Mutation Rate</span> <span class="virus-info-panel-accent">${_cap(selectedVirus.mutation)}</span></div>
+    <div class="virus-info-panel-speed"><span class="virus-info-panel-label">${I18N.t('virus.replicationSpeed')}</span> <span class="virus-info-panel-speed-value">${selectedVirus.replication}</span></div>
+    <div class="virus-info-panel-mutation"><span class="virus-info-panel-label">${I18N.t('virus.mutationRate')}</span> <span class="virus-info-panel-accent">${I18N.t('virus.mutationLevel.' + selectedVirus.mutation)}</span></div>
   `;
   renderDeckPreview(document.getElementById('virus-detail-cards'), deck);
   detail.classList.add('visible');
@@ -2379,7 +2395,7 @@ function selectVirus(id){
 
 function deleteVirus(id, e){
   e.stopPropagation();
-  if(!confirm('Delete this virus?')) return;
+  if(!confirm(I18N.t('builder.deleteQuestion'))) return;
   let saved = JSON.parse(localStorage.getItem('iq_saved_viruses') || '[]');
   saved = saved.filter(v => v.id !== id);
   localStorage.setItem('iq_saved_viruses', JSON.stringify(saved));
@@ -2481,20 +2497,20 @@ function renderHelpStep(){
   nav.innerHTML = '';
   if(currentHelpStep > 0){
     const prevBtn = document.createElement('button');
-    prevBtn.textContent = '← PREV';
+    prevBtn.textContent = I18N.t('help.prev');
     prevBtn.onclick = () => { currentHelpStep--; renderHelpStep(); };
     nav.appendChild(prevBtn);
   }
 
   if(currentHelpStep < HELP_STEPS.length - 1){
     const nextBtn = document.createElement('button');
-    nextBtn.textContent = 'NEXT →';
+    nextBtn.textContent = I18N.t('help.next');
     nextBtn.classList.add('active');
     nextBtn.onclick = () => { currentHelpStep++; renderHelpStep(); };
     nav.appendChild(nextBtn);
   } else {
     const doneBtn = document.createElement('button');
-    doneBtn.textContent = 'GOT IT';
+    doneBtn.textContent = I18N.t('help.done');
     doneBtn.classList.add('active');
     doneBtn.onclick = closeHelp;
     nav.appendChild(doneBtn);

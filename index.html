@@ -12,6 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="Immune Quest">
   <meta name="theme-color" content="#070c18">
   <title>Immune Quest</title>
+  <!-- The game's words in the player's language: loads locales/*.js and t() -->
+  <script src="lib/i18n.js?cachebust=231"></script>
   <!-- Home Screen web app? (sets the extra top spacing below the status bar) -->
   <script>
     if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
@@ -129,6 +131,10 @@
       position:relative; z-index:1;
       display:grid;
       grid-template-columns: 13rem 1fr 13rem; /* ← LEFT | CENTRE | RIGHT */
+      /* Always the full width (up to the cap). Without width:100% the page
+         shrank to fit its widest text, so the columns moved when the
+         language changed. */
+      width:100%; box-sizing:border-box;
       max-width:87.5rem;  /* ← overall page width cap */
       margin:0 auto;
       padding:1.5rem 1.25rem 1.25rem; /* ← TOP | HORIZONTAL | BOTTOM */
@@ -622,7 +628,7 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=228">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=231">
   <style>
     /* Landing-page header, in rem so it scales with the rest of this page
        (overrides games/shared/ui.css, which stays px for the games). */
@@ -647,7 +653,7 @@
 
 <div class="orientation-lock">
   <div class="orientation-lock-icon">↻</div>
-  <div class="orientation-lock-text" id="hub-orientation-lock-text">Rotate your device to landscape<br>to use Immune Quest.</div>
+  <div class="orientation-lock-text" id="hub-orientation-lock-text" data-i18n="gate.rotatePlatform">Rotate your device to landscape<br>to use Immune Quest.</div>
 </div>
 
 <div class="header-outer"></div>
@@ -658,7 +664,7 @@
   <div class="left-col">
 
     <div style="width:100%" class="games-block">
-      <div class="panel-label">Games</div>
+      <div class="panel-label" data-i18n="games.heading">Games</div>
       <div style="display:flex;flex-direction:column;gap:0.4375rem;" id="game-cards">
 
         <div class="game-card virus" id="card-virus"
@@ -667,43 +673,43 @@
              onmouseleave="unhighlightBlob('virus')">
           <div class="card-top">
             <div class="card-icon">🦠</div>
-            <div class="card-score" id="score-virus"><span class="score-num" id="scorenum-virus">—</span>Best</div>
+            <div class="card-score" id="score-virus"><span class="score-num" id="scorenum-virus">—</span><span data-i18n="games.best">Best</span></div>
           </div>
-          <div class="card-name virus">Virus</div>
-          <div class="card-sub">The Infection Game • legacy</div>
-          <div class="card-status available" id="vstatus">▶ Play</div>
+          <div class="card-name virus" data-i18n="games.virus.name">Virus</div>
+          <div class="card-sub" data-i18n="games.virus.sub">The Infection Game • legacy</div>
+          <div class="card-status available" id="vstatus" data-i18n="games.status.play">▶ Play</div>
         </div>
 
         <!-- Stealth mode — unlocked after first virus completion -->
         <div class="game-card stealth locked" id="card-stealth">
           <div class="card-top">
             <div class="card-icon">🥷</div>
-            <div class="card-score" id="score-stealth"><span class="score-num" id="scorenum-stealth">—</span>Best</div>
+            <div class="card-score" id="score-stealth"><span class="score-num" id="scorenum-stealth">—</span><span data-i18n="games.best">Best</span></div>
           </div>
-          <div class="card-name stealth">Stealth mission</div>
-          <div class="card-sub">Play as the virus</div>
-          <div class="card-status locked-txt" id="stealth-status">🔒 Complete virus game</div>
+          <div class="card-name stealth" data-i18n="games.stealth.name">Stealth mission</div>
+          <div class="card-sub" data-i18n="games.stealth.sub">Play as the virus</div>
+          <div class="card-status locked-txt" id="stealth-status" data-i18n="games.stealth.locked">🔒 Win The Infection Game</div>
         </div>
 
         <div class="game-card bacteria locked" id="card-bacteria">
           <div class="card-top"><div class="card-icon">🧫</div></div>
-          <div class="card-name bacteria">Bacteria</div>
-          <div class="card-sub">Intestine</div>
-          <div class="card-status locked-txt">⬛ Coming soon</div>
+          <div class="card-name bacteria" data-i18n="games.bacteria.name">Bacteria</div>
+          <div class="card-sub" data-i18n="games.bacteria.sub">Intestine</div>
+          <div class="card-status locked-txt" data-i18n="games.status.comingSoon">⬛ Coming soon</div>
         </div>
 
         <div class="game-card parasite locked" id="card-parasite">
           <div class="card-top"><div class="card-icon">🦟</div></div>
-          <div class="card-name parasite">Parasite</div>
-          <div class="card-sub">Liver/Blood</div>
-          <div class="card-status locked-txt">⬛ Coming soon</div>
+          <div class="card-name parasite" data-i18n="games.parasite.name">Parasite</div>
+          <div class="card-sub" data-i18n="games.parasite.sub">Liver/Blood</div>
+          <div class="card-status locked-txt" data-i18n="games.status.comingSoon">⬛ Coming soon</div>
         </div>
 
         <div class="game-card cancer locked" id="card-cancer">
           <div class="card-top"><div class="card-icon">🔬</div></div>
-          <div class="card-name cancer">Cancer</div>
-          <div class="card-sub">Skin</div>
-          <div class="card-status locked-txt">⬛ Coming soon</div>
+          <div class="card-name cancer" data-i18n="games.cancer.name">Cancer</div>
+          <div class="card-sub" data-i18n="games.cancer.sub">Skin</div>
+          <div class="card-status locked-txt" data-i18n="games.status.comingSoon">⬛ Coming soon</div>
         </div>
 
       </div>
@@ -714,14 +720,14 @@
   <div class="centre-col">
     <!-- Relapse banner -->
     <div class="relapse-banner" id="relapse-banner">
-      <strong>⚠ New condition detected</strong>
-      The patient has relapsed. A condition requires treatment.
+      <strong data-i18n="patient.relapseTitle">⚠ New condition detected</strong>
+      <span data-i18n="patient.relapseText">The patient has relapsed. A condition requires treatment.</span>
     </div>
 
     <div class="patient-row">
 
       <div class="patient-wrap-outer">
-      <div class="patient-condition-title">Select a condition to treat</div>
+      <div class="patient-condition-title" data-i18n="patient.selectCondition">Select a condition to treat</div>
       <!-- Patient image + blobs + connectors -->
       <div class="patient-img-wrap">
 
@@ -749,7 +755,7 @@
                        assets/images/patient/patient-1200.png 1200w"
                sizes="calc((100vh - 10rem) * 0.42)" width="600" height="1437"
                decoding="async" fetchpriority="high"
-               alt="Patient body"
+               alt="Patient body" data-i18n-alt="patient.imageAlt"
                id="patient-img"
                style="width:100%;height:auto;display:block;mix-blend-mode:screen;"
                onerror="this.style.display='none';document.getElementById('patient-fallback').style.display='flex'">
@@ -771,33 +777,33 @@
           <!-- Hotspot blobs — positioned via JS -->
           <div class="hotspot-blob" id="blob-virus" style="color:var(--virus)"
                onmouseenter="showTooltip(event,'virus')" onmouseleave="hideTooltip()"
-               onclick="launchGame('virus')" title="The Infection Game (original)">
+               onclick="launchGame('virus')" title="The Infection Game (original)" data-i18n-title="patient.virusHotspotTitle">
             <div class="blob-dot"></div>
-            <div class="blob-label" id="blabel-virus" style="display:none;">VIRUS</div>
+            <div class="blob-label" id="blabel-virus" style="display:none;" data-i18n="patient.label.virus">VIRUS</div>
           </div>
 
           <div class="hotspot-blob locked" id="blob-stealth" style="color:var(--stealth)"
                onmouseenter="showTooltip(event,'stealth')" onmouseleave="hideTooltip()">
             <div class="blob-dot"></div>
-            <div class="blob-label" id="blabel-stealth" style="display:none;">STEALTH</div>
+            <div class="blob-label" id="blabel-stealth" style="display:none;" data-i18n="patient.label.stealth">STEALTH</div>
           </div>
 
           <div class="hotspot-blob locked" id="blob-bacteria" style="color:var(--bacteria)"
                onmouseenter="showTooltip(event,'bacteria')" onmouseleave="hideTooltip()">
             <div class="blob-dot"></div>
-            <div class="blob-label" id="blabel-bacteria" style="display:none;">BACTERIA</div>
+            <div class="blob-label" id="blabel-bacteria" style="display:none;" data-i18n="patient.label.bacteria">BACTERIA</div>
           </div>
 
           <div class="hotspot-blob locked" id="blob-parasite" style="color:var(--parasite)"
                onmouseenter="showTooltip(event,'parasite')" onmouseleave="hideTooltip()">
             <div class="blob-dot"></div>
-            <div class="blob-label" id="blabel-parasite" style="display:none;">PARASITE</div>
+            <div class="blob-label" id="blabel-parasite" style="display:none;" data-i18n="patient.label.parasite">PARASITE</div>
           </div>
 
           <div class="hotspot-blob locked" id="blob-cancer" style="color:var(--cancer)"
                onmouseenter="showTooltip(event,'cancer')" onmouseleave="hideTooltip()">
             <div class="blob-dot"></div>
-            <div class="blob-label" id="blabel-cancer" style="display:none;">CANCER</div>
+            <div class="blob-label" id="blabel-cancer" style="display:none;" data-i18n="patient.label.cancer">CANCER</div>
           </div>
 
         </div><!-- /patient-img-inner -->
@@ -814,7 +820,7 @@
 
     <!-- Health status — moved from left col -->
     <div class="health-status-wrap" style="margin-bottom:1rem;">
-      <div class="health-bar-label">Health status</div>
+      <div class="health-bar-label" data-i18n="health.heading">Health status</div>
       <div class="health-pct" id="power-pct">25%</div>
       <div class="power-track">
         <div class="power-fill" id="power-fill">
@@ -826,13 +832,13 @@
           </div>
         </div>
       </div>
-      <div class="status-text" id="status-text" style="color:var(--accent2)"><span class="status-icon">☣</span> Critical condition</div>
+      <div class="status-text" id="status-text" style="color:var(--accent2)"><span class="status-icon">☣</span> <span data-i18n="health.critical">Critical condition</span></div>
     </div>
 
     <div class="chart-card">
       <div class="chart-header">
         <div>
-          <div class="chart-header-title">Patient chart</div>
+          <div class="chart-header-title" data-i18n="chart.heading">Patient chart</div>
           <div class="chart-id" style="margin-top:0.1875rem;">ID #IQ-001</div>
         </div>
       </div>
@@ -841,7 +847,7 @@
         
         <div class="chart-row" style="align-items:flex-start;flex-direction:column;gap:0.25rem;">
           <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
-            <div class="chart-key">Temperature</div>
+            <div class="chart-key" data-i18n="chart.temperature">Temperature</div>
             <div class="chart-val danger" id="c-temp">39.2 °C</div>
           </div>
           <!-- Mini thermometer bar: yellow=low/healthy (left), red=high/fever (right) -->
@@ -855,19 +861,19 @@
           </div>
         </div>
         <div class="chart-row">
-          <div class="chart-key">Status</div>
-          <div class="chart-val danger" id="c-status">Critical</div>
+          <div class="chart-key" data-i18n="chart.status">Status</div>
+          <div class="chart-val danger" id="c-status" data-i18n="chart.status.critical">Critical</div>
         </div>
         <div class="chart-row">
-          <div class="chart-key">Conditions</div>
+          <div class="chart-key" data-i18n="chart.conditions">Conditions</div>
           <div class="chart-val danger" id="c-active">4 active</div>
         </div>
         <div class="chart-row">
-          <div class="chart-key">Treated</div>
+          <div class="chart-key" data-i18n="chart.treated">Treated</div>
           <div class="chart-val ok" id="c-cleared">0 / 4</div>
         </div>
         <div class="chart-row">
-          <div class="chart-key">Sessions</div>
+          <div class="chart-key" data-i18n="chart.sessions">Sessions</div>
           <div class="chart-val accent" id="c-played">0</div>
         </div>
 
@@ -887,13 +893,13 @@
   <div class="game-modal-inner" id="game-modal-inner">
     <div class="game-modal-bar" id="game-modal-bar">
       <div class="game-modal-title" id="game-modal-title">
-        <span class="game-modal-logo">IMMUNE<span>QUEST</span></span>
+        <span class="game-modal-logo" data-i18n-logo="app.name">IMMUNE<span>QUEST</span></span>
         <span class="game-modal-gamename" id="game-modal-gamename">VIRUS</span>
       </div>
       <div style="display:flex; gap:0.625rem; align-items:center;">
-        <button class="game-modal-fs" onclick="goFullscreen()" title="Fullscreen" id="btn-fullscreen">⛶ Fullscreen</button>
-        <button class="game-modal-fs" onclick="exitFullscreenOnly()" title="Minimise" id="btn-minimise" style="display:none;">⤢ Minimise</button>
-        <button class="game-modal-close" onclick="requestCloseGame()" aria-label="Close">✕ Exit</button>
+        <button class="game-modal-fs" onclick="goFullscreen()" title="Fullscreen" id="btn-fullscreen" data-i18n="gameWindow.fullscreen" data-i18n-title="gameWindow.fullscreenTitle">⛶ Fullscreen</button>
+        <button class="game-modal-fs" onclick="exitFullscreenOnly()" title="Minimise" id="btn-minimise" style="display:none;" data-i18n="gameWindow.minimise" data-i18n-title="gameWindow.minimiseTitle">⤢ Minimise</button>
+        <button class="game-modal-close" onclick="requestCloseGame()" aria-label="Close" data-i18n="gameWindow.exit" data-i18n-aria-label="common.close">✕ Exit</button>
       </div>
     </div>
     <div class="game-modal-frame-wrap" id="game-frame-wrap">
@@ -901,24 +907,24 @@
         src="" allowfullscreen allow="fullscreen"></iframe>
       <div class="game-orientation-lock" id="game-orientation-lock">
         <div class="game-orientation-lock-icon">↻</div>
-        <div class="game-orientation-lock-text" id="game-orientation-lock-text">Rotate your device to landscape<br>to play this game.</div>
+        <div class="game-orientation-lock-text" id="game-orientation-lock-text" data-i18n="gate.rotateGame">Rotate your device to landscape<br>to play this game.</div>
       </div>
     </div>
 
     <!-- Self-report panel: game stays visible behind it so the player can read their score -->
     <div class="score-report" id="score-report">
       <div class="score-report-stage" id="score-report-stage-ask">
-        <div class="score-report-title">Did you complete the mission?</div>
+        <div class="score-report-title" data-i18n="scoreReport.question">Did you complete the mission?</div>
         <div class="score-report-actions">
-          <button class="score-report-btn primary" onclick="scoreReportWon()">✓ Yes, I won!</button>
-          <button class="score-report-btn" onclick="scoreReportNotYet()">Not yet</button>
+          <button class="score-report-btn primary" onclick="scoreReportWon()" data-i18n="scoreReport.yes">✓ Yes, I won!</button>
+          <button class="score-report-btn" onclick="scoreReportNotYet()" data-i18n="scoreReport.notYet">Not yet</button>
         </div>
       </div>
       <div class="score-report-stage" id="score-report-stage-score" style="display:none;">
-        <div class="score-report-title">Nice work!</div>
-        <div class="score-report-sub">Enter the score shown on screen:</div>
-        <input type="number" id="score-report-input" class="score-report-input" min="0" inputmode="numeric" placeholder="Score">
-        <button class="score-report-btn primary" onclick="scoreReportSubmit()">Confirm →</button>
+        <div class="score-report-title" data-i18n="scoreReport.niceWork">Nice work!</div>
+        <div class="score-report-sub" data-i18n="scoreReport.enterScore">Enter the score shown on screen:</div>
+        <input type="number" id="score-report-input" class="score-report-input" min="0" inputmode="numeric" placeholder="Score" data-i18n-placeholder="scoreReport.placeholder">
+        <button class="score-report-btn primary" onclick="scoreReportSubmit()" data-i18n="scoreReport.confirm">Confirm →</button>
       </div>
     </div>
   </div>
@@ -928,77 +934,84 @@
 <div class="modal-overlay" id="menu-modal" onclick="closeMenuOutside(event)">
   <div class="modal" style="max-width:35rem;">
     <div class="modal-header">
-      <div class="modal-title">Menu</div>
-      <button class="modal-close" onclick="closeMenu()">✕</button>
+      <div class="modal-title" data-i18n="menu.title">Menu</div>
+      <button class="modal-close" onclick="closeMenu()" data-i18n-aria-label="common.close">✕</button>
     </div>
     <div class="modal-tabs">
-      <div class="modal-tab active" onclick="switchTab('about')">About</div>
-      <div class="modal-tab" onclick="switchTab('settings')">Settings</div>
-      <div class="modal-tab" onclick="switchTab('share')">Share</div>
-      <div class="modal-tab" onclick="switchTab('feedback')">Feedback</div>
+      <div class="modal-tab active" onclick="switchTab('about')" data-i18n="menu.about">About</div>
+      <div class="modal-tab" onclick="switchTab('settings')" data-i18n="menu.settings">Settings</div>
+      <div class="modal-tab" onclick="switchTab('share')" data-i18n="menu.share">Share</div>
+      <div class="modal-tab" onclick="switchTab('feedback')" data-i18n="menu.feedback">Feedback</div>
     </div>
     <div class="modal-body">
 
       <!-- About tab -->
       <div class="modal-tab-content active" id="tab-about">
         <div class="modal-section">
-          <div class="modal-section-title">Immune Quest</div>
+          <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
-            Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.<br><br>
-            <span style="color:var(--muted)">© Version 0.27 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.0"}'>© Version 1.0 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
-          <div class="modal-section-title">The Infection Game (legacy)</div>
-          <div class="about-text">Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.</div>
+          <div class="modal-section-title" data-i18n="about.legacyTitle">The Infection Game (legacy)</div>
+          <div class="about-text" data-i18n="about.legacyText">Original game developed by Dr AJ te Velthuis (Princeton University) and Dr Arwen Altenburg (University of Cambridge) with SKYLE games. Artwork by Ramon Calvante. A massive thank you to Dr Ingrida Olendraite for her assistance and to the University of Cambridge School of Biological Sciences and the British Society for Immunology for their financial support.</div>
         </div>
         <div class="modal-section">
-          <div class="modal-section-title">Other games</div>
-          <div class="about-text"><a href="https://afa34-cam.github.io/germ-hide-and-seek/" target="_blank" rel="noopener">Germ Hide &amp; Seek</a>: learn how the immune system detects germs hiding inside cells.</div>
+          <div class="modal-section-title" data-i18n="about.otherGames">Other games</div>
+          <div class="about-text" data-i18n="about.germHideSeek"><a href="https://afa34-cam.github.io/germ-hide-and-seek/" target="_blank" rel="noopener">Germ Hide &amp; Seek</a>: learn how the immune system detects germs hiding inside cells.</div>
         </div>
       </div>
 
       <!-- Settings tab -->
       <div class="modal-tab-content" id="tab-settings">
         <div class="modal-section">
-          <div class="modal-section-title">Privacy</div>
+          <div class="modal-section-title" data-i18n="settings.privacy">Privacy</div>
           <div class="toggle-row">
             <div>
-              <div class="toggle-label">Share anonymous play stats</div>
-              <div class="toggle-sub">Helps us understand how the game is used. No personal data collected.</div>
+              <div class="toggle-label" data-i18n="settings.shareStats">Share anonymous play stats</div>
+              <div class="toggle-sub" data-i18n="settings.shareStatsSub">Helps us understand how the game is used. No personal data collected.</div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="toggle-tracking" checked onchange="setTracking(this.checked)">
               <span class="toggle-slider"></span>
             </label>
           </div>
-          <div style="font-size:0.8125rem; color:var(--muted); line-height:1.5; margin-top:0.5rem;">
+          <div style="font-size:0.8125rem; color:var(--muted); line-height:1.5; margin-top:0.5rem;" data-i18n="settings.privacyText">
             We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders.
           </div>
         </div>
         <div class="modal-section">
           <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center;">
-            Sound effects
+            <span data-i18n="settings.sound">Sound effects</span>
             <label class="toggle-switch">
               <input type="checkbox" id="toggle-sound" onchange="setSound(this.checked)">
               <span class="toggle-slider"></span>
             </label>
           </div>
         </div>
+        <!-- Language picker: filled by I18N.pickerHtml(), hidden while
+             only one language is finished (lib/i18n.js, LANGUAGES). -->
+        <div class="modal-section language-section" id="settings-language-section" style="display:none;">
+          <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span data-i18n="settings.language">Language</span>
+            <span id="settings-language-picker"></span>
+          </div>
+        </div>
         <!-- Only shown on an iPad that isn't running the Home Screen web app -->
         <div class="modal-section" id="settings-install-section" style="display:none;">
-          <div class="modal-section-title">Play full-screen</div>
+          <div class="modal-section-title" data-i18n="settings.playFullScreen">Play full-screen</div>
           <div class="modal-btn" style="cursor:pointer; align-self:flex-start;" onclick="closeMenu(); openInstallGuide();">
-            <span class="modal-btn-icon">＋</span> Add to Home Screen
+            <span class="modal-btn-icon">＋</span> <span data-i18n="settings.addToHomeScreen">Add to Home Screen</span>
           </div>
         </div>
         <div class="modal-section">
           <!-- Heading and button side by side (the button kept out of the
                heading, so it doesn't take the heading's capitals). -->
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="modal-section-title">Progress (this device)</div>
-            <div class="modal-btn" style="cursor:pointer;" onclick="resetProgress()">Reset
-            </div>
+            <div class="modal-section-title" data-i18n="settings.progress">Progress (this device)</div>
+            <div class="modal-btn" style="cursor:pointer;" onclick="resetProgress()" data-i18n="settings.reset">Reset</div>
           </div>
         </div>
       </div>
@@ -1006,19 +1019,19 @@
       <!-- Share tab -->
       <div class="modal-tab-content" id="tab-share">
         <div class="modal-section">
-          <div class="modal-section-title">Share Immune Quest</div>
+          <div class="modal-section-title" data-i18n="share.title">Share Immune Quest</div>
           <div class="share-grid">
             <a class="modal-btn" onclick="shareTwitter()">
-              <span class="modal-btn-icon">𝕏</span> X / Twitter
+              <span class="modal-btn-icon">𝕏</span> <span data-i18n="share.twitter">X / Twitter</span>
             </a>
             <a class="modal-btn" onclick="shareWhatsApp()">
-              <span class="modal-btn-icon">💬</span> WhatsApp
+              <span class="modal-btn-icon">💬</span> <span data-i18n="share.whatsapp">WhatsApp</span>
             </a>
             <a class="modal-btn" onclick="shareEmail()">
-              <span class="modal-btn-icon">✉</span> Email
+              <span class="modal-btn-icon">✉</span> <span data-i18n="share.email">Email</span>
             </a>
             <a class="modal-btn" onclick="copyLink()">
-              <span class="modal-btn-icon">🔗</span> <span id="copy-label">Copy link</span>
+              <span class="modal-btn-icon">🔗</span> <span id="copy-label" data-i18n="share.copyLink">Copy link</span>
             </a>
           </div>
         </div>
@@ -1028,7 +1041,7 @@
       <div class="modal-tab-content" id="tab-feedback">
         <div class="modal-section">
           <div class="feedback-rating-row">
-            <span class="feedback-rating-label">Rate Immune Quest (optional)</span>
+            <span class="feedback-rating-label" data-i18n="feedback.rate">Rate Immune Quest (optional)</span>
             <div class="star-rating" id="feedback-rating" data-value="0">
               <span class="star" data-value="1">★</span>
               <span class="star" data-value="2">★</span>
@@ -1037,9 +1050,9 @@
               <span class="star" data-value="5">★</span>
             </div>
           </div>
-          <textarea class="feedback-area" id="feedback-text" placeholder="Tell us what you think, report a bug, or suggest a new feature..." style="margin-top:0.625rem;"></textarea>
-          <button class="feedback-submit" onclick="submitFeedback()">Send →</button>
-          <div id="feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;">✓ Thanks for your feedback!</div>
+          <textarea class="feedback-area" id="feedback-text" placeholder="Tell us what you think, report a bug, or suggest a new feature..." data-i18n-placeholder="feedback.placeholder" style="margin-top:0.625rem;"></textarea>
+          <button class="feedback-submit" onclick="submitFeedback()" data-i18n="feedback.send">Send →</button>
+          <div id="feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;" data-i18n="feedback.thanks">✓ Thanks for your feedback!</div>
         </div>
       </div>
 
@@ -1050,7 +1063,7 @@
 <!-- Unlock toast — page-level, shown after returning from the game (not while the game modal is open) -->
 <div class="unlock-toast" id="unlock-toast">
   <div class="unlock-toast-icon">🔓</div>
-  <div class="unlock-toast-text">Stealth mission unlocked<span>Play as the virus against the immune system</span></div>
+  <div class="unlock-toast-text"><span data-i18n="unlock.title">Stealth mission unlocked</span><span data-i18n="unlock.text">Play as the virus against the immune system</span></div>
 </div>
 
 <!-- "Add to Home Screen" guide — offered on an iPad when the platform isn't
@@ -1058,23 +1071,23 @@
 <div class="modal-overlay" id="install-modal" onclick="if(event.target===this) closeInstallGuide()">
   <div class="modal" style="max-width:26rem;">
     <div class="modal-header">
-      <div class="modal-title">Play full-screen</div>
-      <button class="modal-close" onclick="closeInstallGuide()" aria-label="Close">✕</button>
+      <div class="modal-title" data-i18n="settings.playFullScreen">Play full-screen</div>
+      <button class="modal-close" onclick="closeInstallGuide()" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
     </div>
     <div class="modal-body">
       <div class="modal-section">
-        <div class="about-text">Add Immune Quest to your Home Screen to play it like an app: full-screen, without the browser bars, and one tap away.</div>
+        <div class="about-text" data-i18n="install.intro">Add Immune Quest to your Home Screen to play it like an app: full-screen, without the browser bars, and one tap away.</div>
         <ol class="install-steps">
-          <li><span>Open this page in <b>Safari</b>. These steps may differ slightly when using another browser (Chrome, Edge, Firefox).</span></li>
-          <li><span>Tap the <b>Share</b> button <svg class="install-share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> next to the address bar.</span></li>
-          <li><span>Tap <b>View More</b>, then <b>Add to Home Screen</b>.</span></li>
-          <li><span>If you see <b>Open as Web App</b>, keep it switched on. Then tap <b>Add</b>.</span></li>
-          <li><span>Open Immune Quest from the new icon on your Home Screen.</span></li>
+          <li><span data-i18n="install.step1">Open this page in <b>Safari</b>. These steps may differ slightly when using another browser (Chrome, Edge, Firefox).</span></li>
+          <li><span data-i18n="install.step2" data-i18n-args='{"icon":"<svg class=\"install-share-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"}'>Tap the <b>Share</b> button <svg class="install-share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> next to the address bar.</span></li>
+          <li><span data-i18n="install.step3">Tap <b>View More</b>, then <b>Add to Home Screen</b>.</span></li>
+          <li><span data-i18n="install.step4">If you see <b>Open as Web App</b>, keep it switched on. Then tap <b>Add</b>.</span></li>
+          <li><span data-i18n="install.step5">Open Immune Quest from the new icon on your Home Screen.</span></li>
         </ol>
-        <div class="install-note">Progress saved here in the browser doesn't carry over to the Home Screen app. It starts fresh there.</div>
+        <div class="install-note" data-i18n="install.note">Progress saved here in the browser doesn't carry over to the Home Screen app. It starts fresh there.</div>
         <div class="install-actions">
-          <label class="install-never"><input type="checkbox" id="install-never-check"> Don't show again</label>
-          <button class="onboarding-next-btn" onclick="closeInstallGuide()">OK</button>
+          <label class="install-never"><input type="checkbox" id="install-never-check"> <span data-i18n="install.dontShow">Don't show again</span></label>
+          <button class="onboarding-next-btn" onclick="closeInstallGuide()" data-i18n="common.ok">OK</button>
         </div>
       </div>
     </div>
@@ -1086,7 +1099,7 @@
   <div class="modal" style="max-width:23.75rem;">
     <div class="modal-header">
       <div class="modal-title" id="onboarding-title">Welcome to Immune Quest</div>
-      <button class="modal-close" onclick="closeOnboarding()">✕</button>
+      <button class="modal-close" onclick="closeOnboarding()" data-i18n-aria-label="common.close">✕</button>
     </div>
     <div class="modal-body">
       <div class="modal-section">
@@ -1095,7 +1108,7 @@
         </div>
         <div class="onboarding-dots" id="onboarding-dots"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.375rem;">
-          <button class="modal-btn" style="cursor:pointer; padding:0.4375rem 0.875rem; font-size:0.6875rem;" onclick="skipOnboarding()">Skip</button>
+          <button class="modal-btn" style="cursor:pointer; padding:0.4375rem 0.875rem; font-size:0.6875rem;" onclick="skipOnboarding()" data-i18n="tour.skip">Skip</button>
           <button class="onboarding-next-btn" id="onboarding-next-btn" onclick="onboardingNext()">Next →</button>
         </div>
       </div>
@@ -1104,6 +1117,10 @@
 </div>
 
 <script>
+// Fill in every data-i18n element in the player's language first, so
+// the code below can then change any of that text (lib/i18n.js).
+I18N.apply(document);
+
 // ════════════════════════════════════════════════
 //  IMMUNE QUEST — platform page script
 //  Contents: hotspot config · patient dots & connectors · background icons
@@ -1249,7 +1266,7 @@ function positionBlobs() {
       svgText.setAttribute('x', bx - dotR);
       svgText.setAttribute('text-anchor', 'end');
     }
-    svgText.textContent = type.toUpperCase();
+    svgText.textContent = t('patient.label.' + type);
     svgText.onclick = () => launchGame(type);
     svgText.addEventListener('mousemove', e => showTooltip(e, type));
     svgText.addEventListener('mouseleave', hideTooltip);
@@ -1396,11 +1413,12 @@ document.fonts?.ready.then(relayoutPatient);
 // ════════════════════════════════════════════════
 const tooltipEl = document.getElementById('tooltip');
 const zoneInfo = {
-  virus:    { title:'Virus',   desc:'Can you stop a rapidly spreading virus with the power of the immune system?', action:'Play →', color:'var(--virus)',    available:true  },
-  stealth:  { title:'Stealth mission', desc:'Play as the virus against the immune system. Unlocked early. Game in development.', action:'Coming soon', color:'var(--stealth)', available:false },
-  bacteria: { title:'Bacteria', desc:'Bacteria are spreading. Treatment in development.',           action:'Coming soon',   color:'var(--bacteria)', available:false },
-  parasite: { title:'Parasite',desc:'Parasites are present. Treatment in development.',                 action:'Coming soon',   color:'var(--parasite)', available:false },
-  cancer:   { title:'Cancer',          desc:'Abnormal cells are dividing uncontrolled. Treatment in development.',      action:'Coming soon',   color:'var(--cancer)',   available:false },
+  virus:    { title:t('games.virus.name'),    desc:t('tooltip.virus.desc'),    action:t('tooltip.play'),       color:'var(--virus)',    available:true  },
+  // Stealth: locked until The Infection Game is cleared (loadProgress() then sets it playable).
+  stealth:  { title:t('games.stealth.name'),  desc:t('tooltip.stealth.desc'),  action:t('games.stealth.locked'), color:'var(--stealth)', available:false },
+  bacteria: { title:t('games.bacteria.name'), desc:t('tooltip.bacteria.desc'), action:t('tooltip.comingSoon'), color:'var(--bacteria)', available:false },
+  parasite: { title:t('games.parasite.name'), desc:t('tooltip.parasite.desc'), action:t('tooltip.comingSoon'), color:'var(--parasite)', available:false },
+  cancer:   { title:t('games.cancer.name'),   desc:t('tooltip.cancer.desc'),   action:t('tooltip.comingSoon'), color:'var(--cancer)',   available:false },
 };
 function showTooltip(e, type) {
   const info = zoneInfo[type];
@@ -1521,7 +1539,7 @@ function launchGame(type) {
   trackPlay(type);
   currentGameType = type;
 
-  const titleMap = { virus: 'VIRUS', stealth: 'STEALTH MISSION' };
+  const titleMap = { virus: t('gameWindow.virus'), stealth: t('gameWindow.stealth') };
   document.getElementById('game-modal-gamename').textContent = titleMap[type] || type.toUpperCase();
   document.getElementById('game-modal-bar').style.display = OWN_HEADER_GAMES.has(type) ? 'none' : 'flex';
 
@@ -1532,7 +1550,7 @@ function launchGame(type) {
     // listens for it (the current build doesn't; its consent screen is
     // drawn inside the game and can't be answered from here).
     const allowed = localStorage.getItem('iq_no_track') !== '1';
-    iframeEl.contentWindow?.postMessage({ type: 'iq_analytics_response', allowed }, '*');
+    iframeEl.contentWindow?.postMessage({ type: 'iq_analytics_response', allowed }, OWN_ORIGIN);
     sendSafeAreaToGame();
   };
   iframeEl.src = url;
@@ -1571,9 +1589,7 @@ function checkGameViewportGate() {
   if (iframeEl.src) iframeEl.style.display = blocked ? 'none' : 'block';
 
   const textEl = document.getElementById('game-orientation-lock-text');
-  textEl.innerHTML = portrait
-    ? 'Rotate your device to landscape<br>to play this game.'
-    : 'Please make your browser window larger<br>to play this game.';
+  textEl.innerHTML = portrait ? t('gate.rotateGame') : t('gate.enlargeGame');
 }
 
 // Minimum size for the landing page (lower than the game's; the portrait
@@ -1599,9 +1615,7 @@ function checkHubViewportGate() {
   if (wasBlocked && !(portrait || tooSmall)) relayoutPatient();
 
   const textEl = document.getElementById('hub-orientation-lock-text');
-  textEl.innerHTML = portrait
-    ? 'Rotate your device to landscape<br>to use Immune Quest.'
-    : 'Please make your browser window larger<br>to use Immune Quest.';
+  textEl.innerHTML = portrait ? t('gate.rotatePlatform') : t('gate.enlargePlatform');
 }
 window.addEventListener('resize', () => { checkGameViewportGate(); checkHubViewportGate(); sendSafeAreaToGame(); });
 
@@ -1618,7 +1632,7 @@ function safeAreaBottom() {
 }
 function sendSafeAreaToGame() {
   const frame = document.getElementById('game-iframe');
-  frame?.contentWindow?.postMessage({ type: 'iq_safe_area', bottom: safeAreaBottom() }, '*');
+  frame?.contentWindow?.postMessage({ type: 'iq_safe_area', bottom: safeAreaBottom() }, OWN_ORIGIN);
 }
 window.addEventListener('orientationchange', () => { checkGameViewportGate(); checkHubViewportGate(); });
 window.addEventListener('load', checkHubViewportGate);
@@ -1634,6 +1648,8 @@ checkHubViewportGate();
 //    iq_mission_started, iq_toggle_fullscreen, iq_close_game, and the
 //    Settings/Share/Feedback actions from a game's own menu (below).
 //  The Unity build needs a matching line in its C# code (see README).
+//  Replies go only to our own site (every game is served from it):
+//  OWN_ORIGIN, from games/shared/ui.js.
 // ════════════════════════════════════════════════
 window.addEventListener('message', (e) => {
   // Only accept messages from the game open in our own game window (some
@@ -1650,7 +1666,7 @@ window.addEventListener('message', (e) => {
     const allowed = localStorage.getItem('iq_no_track') !== '1';
     const iframe = document.getElementById('game-iframe');
     if (iframe?.contentWindow) {
-      iframe.contentWindow.postMessage({ type: 'iq_analytics_response', allowed }, '*');
+      iframe.contentWindow.postMessage({ type: 'iq_analytics_response', allowed }, OWN_ORIGIN);
     }
     return;
   }
@@ -1699,7 +1715,7 @@ window.addEventListener('message', (e) => {
     else if (data.kind === 'email') shareEmail();
     else if (data.kind === 'copy') copyLink();
     const iframe = document.getElementById('game-iframe');
-    iframe?.contentWindow?.postMessage({ type: 'iq_share_done', kind: data.kind }, '*');
+    iframe?.contentWindow?.postMessage({ type: 'iq_share_done', kind: data.kind }, OWN_ORIGIN);
     return;
   }
   if (data.type === 'iq_submit_feedback') {
@@ -1763,7 +1779,7 @@ function syncFullscreenButtons() {
   // the real fullscreen state, since the fullscreen target is this parent
   // document, not the iframe's own (meaningless) document.fullscreenElement.
   const iframe = document.getElementById('game-iframe');
-  iframe?.contentWindow?.postMessage({ type: 'iq_fullscreen_state', isFullscreen: isFs }, '*');
+  iframe?.contentWindow?.postMessage({ type: 'iq_fullscreen_state', isFullscreen: isFs }, OWN_ORIGIN);
 }
 ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange']
   .forEach(evt => document.addEventListener(evt, syncFullscreenButtons));
@@ -1839,20 +1855,20 @@ function showUnlockToast() {
 // ════════════════════════════════════════════════
 const ONBOARDING_STEPS = [
   {
-    title: 'Welcome to Immune Quest',
-    text: "You're looking after a patient fighting off disease. Treat the different conditions by playing games where you act as the immune system.",
+    title: t('tour.welcome.title'),
+    text: t('tour.welcome.text'),
   },
   {
-    title: 'The patient',
-    text: 'Pulsing dots on the patient show conditions you can treat. Click a dot, or its label, to open that game.',
+    title: t('tour.patient.title'),
+    text: t('tour.patient.text'),
   },
   {
-    title: 'The games panel',
-    text: "On the left, you'll find the same conditions as a list of game cards. Locked cards show what you need to do to unlock them.",
+    title: t('tour.games.title'),
+    text: t('tour.games.text'),
   },
   {
-    title: 'The patient chart',
-    text: "On the right, the chart tracks the patient's health, temperature, and which conditions have been treated. Watch out for relapses. They'll need treating again!",
+    title: t('tour.chart.title'),
+    text: t('tour.chart.text'),
   },
 ];
 let onboardingStep = 0;
@@ -1871,7 +1887,7 @@ function renderOnboardingStep() {
   document.getElementById('onboarding-title').textContent = step.title;
   document.getElementById('onboarding-text').textContent = step.text;
   const isLast = onboardingStep === ONBOARDING_STEPS.length - 1;
-  document.getElementById('onboarding-next-btn').textContent = isLast ? 'Got it →' : 'Next →';
+  document.getElementById('onboarding-next-btn').textContent = isLast ? t('tour.done') : t('tour.next');
 
   const dotsEl = document.getElementById('onboarding-dots');
   dotsEl.innerHTML = ONBOARDING_STEPS.map((_, i) =>
@@ -2056,16 +2072,15 @@ function loadProgress() {
   // si maps directly from severity: 0=Healthy, 1..UNWELL_STAGES=Unwell (mild→severe), MAX=Critical
   const statuses = [
     // text: "<icon> <words>" (the icon is split off below and drawn bigger)
-    { text:'✓ Full health!',        col:'var(--accent)',   cs:'Healthy',   cc:'ok'      },
-    { text:'⚡ Unwell',              col:'var(--bacteria)', cs:'Unwell',    cc:'warning' },
-    { text:'‼ Severe',              col:'var(--bacteria)', cs:'Severe',    cc:'warning' },
-    { text:'⚠ Dangerous',           col:'var(--bacteria)', cs:'Dangerous', cc:'warning' },
-    { text:'☣ Critical condition',  col:'var(--accent2)',  cs:'Critical',  cc:'danger'  },
+    { icon:'✓', text:t('health.full'),      col:'var(--accent)',   cs:t('chart.status.healthy'),   cc:'ok'      },
+    { icon:'⚡', text:t('health.unwell'),    col:'var(--bacteria)', cs:t('chart.status.unwell'),    cc:'warning' },
+    { icon:'‼', text:t('health.severe'),    col:'var(--bacteria)', cs:t('chart.status.severe'),    cc:'warning' },
+    { icon:'⚠', text:t('health.dangerous'), col:'var(--bacteria)', cs:t('chart.status.dangerous'), cc:'warning' },
+    { icon:'☣', text:t('health.critical'),  col:'var(--accent2)',  cs:t('chart.status.critical'),  cc:'danger'  },
   ];
   const s = statuses[severity];
   const stEl = document.getElementById('status-text');
-  const [statusIcon, ...statusWords] = s.text.split(' ');
-  stEl.innerHTML = `<span class="status-icon">${statusIcon}</span> ${statusWords.join(' ')}`;
+  stEl.innerHTML = `<span class="status-icon">${s.icon}</span> ${s.text}`;
   stEl.style.color = s.col;
   const csEl = document.getElementById('c-status');
   csEl.textContent = s.cs; csEl.className = 'chart-val ' + s.cc;
@@ -2073,7 +2088,7 @@ function loadProgress() {
   // ── Chart values ──
   document.getElementById('c-cleared').textContent = totalCleared + ' / ' + AVAILABLE_GAMES.length;
   document.getElementById('c-played').textContent  = played;
-  document.getElementById('c-active').textContent  = (AVAILABLE_GAMES.length - totalCleared) + ' active';
+  document.getElementById('c-active').textContent  = t('chart.activeCount', { n: AVAILABLE_GAMES.length - totalCleared });
 
 
 
@@ -2087,19 +2102,21 @@ function loadProgress() {
 
   // ── Virus card status ──
   if (clearedVirus) {
-    document.getElementById('vstatus').textContent = '✓ Completed: play again';
+    document.getElementById('vstatus').textContent = t('games.status.completed');
     document.getElementById('vstatus').className   = 'card-status complete';
   }
 
   // ── Stealth mode unlock ──
   const stealthCard = document.getElementById('card-stealth');
   if (stealthUnlocked) {
+    zoneInfo.stealth.available = true;
+    zoneInfo.stealth.action = t('tooltip.play');
     stealthCard.classList.remove('locked');
     stealthCard.setAttribute('onclick','launchGame("stealth")');
     stealthCard.setAttribute('onmouseenter','highlightBlob("stealth")');
     stealthCard.setAttribute('onmouseleave','unhighlightBlob("stealth")');
     const clearedStealth = localStorage.getItem('iq_cleared_stealth') === '1';
-    document.getElementById('stealth-status').textContent = clearedStealth ? '✓ Completed: play again' : '▶ Play';
+    document.getElementById('stealth-status').textContent = clearedStealth ? t('games.status.completed') : t('games.status.play');
     document.getElementById('stealth-status').className   = clearedStealth ? 'card-status complete' : 'card-status available';
 
     // Reveal the stealth pulse blob on the patient (other lung) now that it's unlocked
@@ -2118,7 +2135,7 @@ function loadProgress() {
     const card = document.getElementById('card-'+relapse);
     if (card) {
       const cs = card.querySelector('.card-status');
-      if (cs) { cs.textContent = '⚠ Relapse: treat now'; cs.className = 'card-status relapse'; }
+      if (cs) { cs.textContent = t('games.status.relapse'); cs.className = 'card-status relapse'; }
     }
   } else {
     // No active relapse — make sure the banner and any card markup from a previous
@@ -2139,8 +2156,10 @@ function loadProgress() {
   // ── Timestamp ──
   const now = new Date();
   document.getElementById('c-timestamp').textContent =
-    'Updated: ' + now.toLocaleDateString('en-GB') + ' ' +
-    now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    t('chart.updated', {
+      date: now.toLocaleDateString(I18N.lang === 'en' ? 'en-GB' : document.documentElement.lang),
+      time: now.toLocaleTimeString(I18N.lang === 'en' ? 'en-GB' : document.documentElement.lang, { hour:'2-digit', minute:'2-digit' }),
+    });
 
   // Re-fit the patient and re-place every dot after any change above (a
   // relapse banner or longer card text can move the figure).
@@ -2181,18 +2200,18 @@ function resetProgress() {
 }
 
 function shareTwitter() {
-  window.open('https://twitter.com/intent/tweet?text=Can+you+stop+the+spread%3F+Play+Immune+Quest+%E2%80%94+a+free+educational+game+about+viruses%2C+bacteria+%26+the+immune+system!&url='+encodeURIComponent(location.href), '_blank');
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('share.message')) + '&url=' + encodeURIComponent(location.href), '_blank');
 }
 function shareWhatsApp() {
-  window.open('https://wa.me/?text=Can+you+stop+the+spread%3F+Play+Immune+Quest+%E2%80%94+'+encodeURIComponent(location.href), '_blank');
+  window.open('https://wa.me/?text=' + encodeURIComponent(t('share.messageShort') + location.href), '_blank');
 }
 function shareEmail() {
-  location.href = 'mailto:?subject=Immune+Quest&body=Can+you+stop+the+spread%3F+Play+this+free+educational+game+about+viruses+and+the+immune+system%3A+'+encodeURIComponent(location.href);
+  location.href = 'mailto:?subject=' + encodeURIComponent(t('share.emailSubject')) + '&body=' + encodeURIComponent(t('share.emailBody') + location.href);
 }
 function copyLink() {
   navigator.clipboard.writeText(location.href).then(() => {
-    document.getElementById('copy-label').textContent = 'Copied!';
-    setTimeout(() => document.getElementById('copy-label').textContent = 'Copy link', 2000);
+    document.getElementById('copy-label').textContent = t('share.copied');
+    setTimeout(() => document.getElementById('copy-label').textContent = t('share.copyLink'), 2000);
   });
 }
 // Anonymous feedback (no email, account or identifying data) goes to a
@@ -2237,8 +2256,7 @@ function submitFeedback() {
 //  SHARED UI INITIALIZATION — Main Hub
 // ════════════════════════════════════════════════
 const HUB_CONFIG = {
-  gameTitle: 'IMMUNE QUEST',
-  gameLogo: 'IMMUNE<span>QUEST</span>',
+  gameLogo: I18N.logo('app.name'),
   gameLogoColor: 'var(--accent)',
   gameLogoSpanColor: 'var(--accent2)',
   gameAccentColor: 'var(--accent)',
@@ -2252,11 +2270,12 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=228"></script>
+<script src="./games/shared/ui.js?cachebust=231"></script>
 
 <script>
 // Initialize shared UI for main hub
 initUI(HUB_CONFIG);
+showLanguagePicker('settings-language-section', 'settings-language-picker');
 setupStarRating('feedback-rating'); // star rating helpers come from ui.js
 maybeOfferInstall();                // needs isRunningAsWebApp() from ui.js
 </script>
