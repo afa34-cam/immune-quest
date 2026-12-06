@@ -94,6 +94,9 @@ IQ_STRINGS.en = {
   'gameWindow.minimise': '⤢ Minimise',
   'gameWindow.minimiseTitle': 'Minimise',
   'gameWindow.exit': '✕ Exit',
+  'englishOnly.title': 'Only in English',
+  'englishOnly.text': '<b>The Infection Game</b> is our original game. It hasn’t been translated, so it’s only available in English.',
+  'englishOnly.play': 'Play in English ▶',
   'common.close': 'Close',
 
   // ── Platform: score report after The Infection Game ───────────────
@@ -123,6 +126,7 @@ IQ_STRINGS.en = {
   'settings.privacyText': 'We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders.',
   'settings.sound': 'Sound effects',
   'settings.language': 'Language',
+  'language.leaveQuestion': 'Change the language? The game restarts and this mission will be lost.',
   'settings.playFullScreen': 'Play full-screen',
   'settings.addToHomeScreen': 'Add to Home Screen',
   'settings.progress': 'Progress (this device)',

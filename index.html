@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070c18">
   <title>Immune Quest</title>
   <!-- The game's words in the player's language: loads locales/*.js and t() -->
-  <script src="lib/i18n.js?cachebust=231"></script>
+  <script src="lib/i18n.js?cachebust=234"></script>
   <!-- Home Screen web app? (sets the extra top spacing below the status bar) -->
   <script>
     if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
@@ -628,7 +628,7 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=231">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=234">
   <style>
     /* Landing-page header, in rem so it scales with the rest of this page
        (overrides games/shared/ui.css, which stays px for the games). */
@@ -951,7 +951,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.0"}'>© Version 1.0 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.01"}'>© Version 1.01 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -1089,6 +1089,23 @@
           <label class="install-never"><input type="checkbox" id="install-never-check"> <span data-i18n="install.dontShow">Don't show again</span></label>
           <button class="onboarding-next-btn" onclick="closeInstallGuide()" data-i18n="common.ok">OK</button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shown before The Infection Game opens in any language but English:
+     the legacy Unity game can't be translated (see launchGame()). -->
+<div class="modal-overlay" id="english-only-modal" onclick="if(event.target===this) closeEnglishOnlyNotice()">
+  <div class="modal" style="max-width:24rem;">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="englishOnly.title">Only in English</div>
+      <button class="modal-close" onclick="closeEnglishOnlyNotice()" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="about-text" data-i18n="englishOnly.text"><b>The Infection Game</b> is our original game. It hasn't been translated, so it's only available in English.</div>
+      <div class="install-actions" style="justify-content:flex-end;">
+        <button class="onboarding-next-btn" onclick="closeEnglishOnlyNotice(); launchGame('virus', { englishOk: true })" data-i18n="englishOnly.play">Play in English ▶</button>
       </div>
     </div>
   </div>
@@ -1528,15 +1545,26 @@ const OWN_HEADER_GAMES = new Set(['stealth']);
 let currentGameType = null;
 let pendingUnlockToast = false;
 
-function launchGame(type) {
+// Games that exist only in English (the legacy Unity build can't be
+// translated): in any other language, a notice says so before they open.
+const ENGLISH_ONLY_GAMES = new Set(['virus']);
+
+// reopened: the game was open before a language switch reloaded the
+// page, so it doesn't count as another play.
+// englishOk: the player has seen the English-only notice.
+function launchGame(type, { reopened = false, englishOk = false } = {}) {
   if (type === 'stealth') {
     const stealthCard = document.getElementById('card-stealth');
     if (stealthCard && stealthCard.classList.contains('locked')) return;
   }
   const url = GAME_URLS[type];
   if (!url) return;
+  if (ENGLISH_ONLY_GAMES.has(type) && I18N.lang !== 'en' && !englishOk && !reopened) {
+    document.getElementById('english-only-modal').classList.add('open');
+    return;
+  }
 
-  trackPlay(type);
+  if (!reopened) trackPlay(type);
   currentGameType = type;
 
   const titleMap = { virus: t('gameWindow.virus'), stealth: t('gameWindow.stealth') };
@@ -1686,6 +1714,13 @@ window.addEventListener('message', (e) => {
     return;
   }
 
+  // ── Language picked in a game's own menu (the game has already asked
+  //    about losing its mission). The platform reloads; the game reopens. ──
+  if (data.type === 'iq_set_language') {
+    I18N.setLanguage(data.code);
+    return;
+  }
+
   // ── Fullscreen/Exit requested from a game's own in-iframe header (see
   //    OWN_HEADER_GAMES) — these controls only work from the parent, since
   //    the fullscreen target and modal itself live outside the iframe. ──
@@ -1828,6 +1863,7 @@ function closeGame() {
   window.scrollTo(0, 0);
   requestAnimationFrame(relayoutPatient);
   document.getElementById('game-iframe').src = '';
+  currentGameType = null; // closed: a language switch mustn't reopen it
   const played = parseInt(localStorage.getItem('iq_played') || '0') + 1;
   localStorage.setItem('iq_played', played);
   loadProgress();
@@ -1938,6 +1974,10 @@ function openInstallGuide() {
   try { optedOut = localStorage.getItem(INSTALL_GUIDE_NEVER_KEY) === '1'; } catch (e) {}
   document.getElementById('install-never-check').checked = optedOut;
   document.getElementById('install-modal').classList.add('open');
+}
+
+function closeEnglishOnlyNotice() {
+  document.getElementById('english-only-modal').classList.remove('open');
 }
 
 function closeInstallGuide() {
@@ -2270,12 +2310,22 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=231"></script>
+<script src="./games/shared/ui.js?cachebust=234"></script>
 
 <script>
 // Initialize shared UI for main hub
 initUI(HUB_CONFIG);
 showLanguagePicker('settings-language-section', 'settings-language-picker');
+
+// A language switch reloads the page: reopen the game that was open.
+I18N.beforeReload = () => {
+  if (currentGameType) sessionStorage.setItem('iq_reopen_game', currentGameType);
+};
+const gameToReopen = sessionStorage.getItem('iq_reopen_game');
+if (gameToReopen) {
+  sessionStorage.removeItem('iq_reopen_game');
+  launchGame(gameToReopen, { reopened: true });
+}
 setupStarRating('feedback-rating'); // star rating helpers come from ui.js
 maybeOfferInstall();                // needs isRunningAsWebApp() from ui.js
 </script>

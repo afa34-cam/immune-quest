@@ -2158,6 +2158,11 @@ function restartMission() {
   exitMission();
 }
 
+// Switching language reloads the game (lib/i18n.js), which can't carry a
+// mission over: ask first while one is in progress.
+I18N.confirmLeave = () =>
+  !activeGame || activeGame.state !== 'playing' || confirm(I18N.t('language.leaveQuestion'));
+
 // Leaves the mission and returns to the virus select screen.
 function exitMission() {
   stopTutorial();
