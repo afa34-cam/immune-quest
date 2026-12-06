@@ -334,7 +334,7 @@ function setupSimpleMenu(config) {
             <div class="modal-section-title">${t('app.name')}</div>
             <div class="about-text">
               ${t('about.text')}<br><br>
-              <span style="color:var(--muted)">${t('about.credits', { version: '1.04' })}</span>
+              <span style="color:var(--muted)">${t('about.credits', { version: '1.05' })}</span>
             </div>
           </div>
           <div class="modal-section">

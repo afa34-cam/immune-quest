@@ -9,7 +9,7 @@ Everything Spike says, in order. Edit the wording here (or mark changes) and sen
 ## Outside the mission
 
 - **Select-screen button:** "New here? Play the tutorial" / "Spike the virion shows you how to play Stealth Mission"
-- **End screen title:** "Tutorial Complete"; line under it: "Ready for a real mission?"; buttons "To Patient" and "Real Mission".
+- **End screen title:** "Tutorial Complete"; line under it: "Ready for a real mission?"; buttons "Select Virus" and "Real Mission".
 - **Leaving (✕ or Restart):** "Leave the tutorial?"
 
 ## Turn 1

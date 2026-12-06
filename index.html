@@ -940,7 +940,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.04"}'>© Version 1.04 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.05"}'>© Version 1.05 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -2247,6 +2247,53 @@ function setSound(on) {
   localStorage.setItem('iq_sound_muted', on ? '0' : '1');
 }
 
+// Selection/tap sound — the same file Stealth Mission uses for its buttons.
+// Decoded once via Web Audio so it plays instantly (falls back to <audio>),
+// and played on pointerdown for any element (or ancestor) with an onclick.
+// Respects the shared 'iq_sound_muted' setting.
+const CLICK_SFX = 'assets/audio/546079__stavsounds__button-selected.wav';
+const CLICK_SFX_VOLUME = 0.5;
+const _clickCtxClass = window.AudioContext || window.webkitAudioContext;
+const _clickCtx = _clickCtxClass ? new _clickCtxClass() : null;
+let _clickBuffer = null;
+let _clickAudio = null;
+if (_clickCtx) {
+  fetch(CLICK_SFX)
+    .then(r => r.arrayBuffer())
+    .then(data => new Promise((ok, fail) => _clickCtx.decodeAudioData(data, ok, fail)))
+    .then(buffer => { _clickBuffer = buffer; })
+    .catch(() => {}); // stays on the <audio> fallback
+}
+function playClickSound() {
+  if (localStorage.getItem('iq_sound_muted') === '1') return;
+  if (_clickCtx && _clickBuffer) {
+    if (_clickCtx.state === 'suspended') _clickCtx.resume();
+    const source = _clickCtx.createBufferSource();
+    const gain = _clickCtx.createGain();
+    gain.gain.value = CLICK_SFX_VOLUME;
+    source.buffer = _clickBuffer;
+    source.connect(gain).connect(_clickCtx.destination);
+    source.start();
+    return;
+  }
+  const base = _clickAudio || (_clickAudio = new Audio(CLICK_SFX));
+  const instance = base.cloneNode();
+  instance.volume = CLICK_SFX_VOLUME;
+  instance.play().catch(() => {});
+}
+['pointerdown', 'keydown'].forEach(evt => document.addEventListener(evt, () => {
+  if (_clickCtx && _clickCtx.state === 'suspended') _clickCtx.resume();
+}, { passive: true }));
+document.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return; // primary button / touch only
+  let el = e.target;
+  while (el instanceof Element) {
+    if (el.disabled) return;
+    if (el.onclick || el.hasAttribute('onclick')) { playClickSound(); return; }
+    el = el.parentElement;
+  }
+}, { passive: true });
+
 function resetProgress() {
   Object.keys(localStorage).filter(k => k.startsWith('iq_')).forEach(k => localStorage.removeItem(k));
   sessionStorage.removeItem('iq_relapse');
@@ -2325,7 +2372,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=243"></script>
+<script src="./games/shared/ui.js?cachebust=244"></script>
 
 <script>
 // Initialize shared UI for main hub

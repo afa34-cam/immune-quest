@@ -56,7 +56,7 @@ const SFX = {
   'poof':          'assets/sfx/poof.mp3',          // anything removed from the board — NK Cell/T-Cell clear, Antibody Escape, Cytokine Neutralisation
   'cytokine-place':'assets/sfx/cytokine-place.wav',// a Cytokine shield placed on the board
   'antibody-place':'assets/sfx/antibody-place.mp3',// an Antibody shield placed on the board
-  'click':         'assets/sfx/click.wav',         // generic button press
+  'click':         '../../assets/audio/546079__stavsounds__button-selected.wav', // generic button press (shared with the main page)
   'powerup':       'assets/sfx/powerup.wav',       // replication speed increases
   'powerdown':     'assets/sfx/powerdown.wav',     // replication speed decreases
   'win':           'assets/sfx/win.wav',

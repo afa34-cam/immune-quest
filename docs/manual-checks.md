@@ -32,12 +32,17 @@ Devices: **iPad web app** = opened from the Home Screen icon ·
 
 - [ ] iPad web app: no large black box above the game; no black line at
       the bottom; the hand banner isn't under the home indicator.
-- [ ] End screen → "To Patient": returns to the platform page WITH its
-      header (and the game window is closed).
+- [ ] End screen → "Select Virus": back to the virus select page.
+- [ ] End screen → "Play Again": a new mission with the same virus
+      (after the tutorial the button says "Real Mission" and goes to the
+      virus select page).
 - [ ] Menu has only About / Settings / Share / Feedback (no Stealth tab).
-- [ ] Header ↺ Restart: only shown during a mission; asks "Restart? This
-      mission will be lost." mid-game (Cancel keeps playing); on the
-      win/lose screen it restarts straight away.
+- [ ] Header ← and ↺ (only shown during a mission): ← goes back to the
+      virus select page, ↺ starts again with the same virus. Both ask
+      "Restart? This mission will be lost." mid-game (Cancel keeps
+      playing); on the win/lose screen they act straight away.
+- [ ] Game page header (desktop): square buttons ← ↺ ? flag ☰ ⛶, same
+      height as the platform page's header. Tablet corner: no flag.
 - [ ] End screen: the mission log tab sits beside the board, level with the
       top row of cells; it opens/closes and keeps the open/closed state
       you had during the game.
