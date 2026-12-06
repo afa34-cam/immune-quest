@@ -122,10 +122,10 @@ function renderHeader(config) {
   if(config.showSelectBackButton) {
     selectBackHtml = `<button class="menu-btn icon-only" id="select-back-trigger" onclick="backToSelectScreen()" title="${t('header.backToSelect')}" aria-label="${t('header.backToSelect')}"><span class="hdr-icon">←</span></button>`;
   }
-  // Language flag (only once a second language is finished). A game can
-  // leave it out (hideLanguageFlag) — the language is then in its menu.
-  const langHtml = config.hideLanguageFlag ? '' : I18N.flagButtonHtml();
-  // Same order on every page of the platform: (flag,) (Back to select,) MENU, ?, (Restart,) Fullscreen.
+  // Language flag (only once a second language is finished).
+  const langHtml = I18N.flagButtonHtml();
+  // Default order: (flag,) (Back to select,) MENU, ?, (Restart,) Fullscreen.
+  // A page may reorder them with CSS (Stealth's game page does).
   const headerRightContent = langHtml + selectBackHtml + menuHtml + helpHtml + restartHtml + fullscreenHtml;
 
   const headerHtml = `
@@ -162,14 +162,6 @@ function exitEmbeddedGame() {
   if (window.self !== window.top) {
     postToPlatform({ type: 'iq_close_game' });
   }
-}
-
-// "Back to Patient" from anywhere in a game: embedded, close the game
-// window (navigating would load the platform INSIDE the game frame, with
-// no header); standalone, go to the platform page.
-function backToPlatform(href) {
-  if (window.self !== window.top) exitEmbeddedGame();
-  else window.location.href = href;
 }
 
 // True when the platform is open as a Home Screen web app. Inside the
@@ -342,7 +334,7 @@ function setupSimpleMenu(config) {
             <div class="modal-section-title">${t('app.name')}</div>
             <div class="about-text">
               ${t('about.text')}<br><br>
-              <span style="color:var(--muted)">${t('about.credits', { version: '1.03' })}</span>
+              <span style="color:var(--muted)">${t('about.credits', { version: '1.04' })}</span>
             </div>
           </div>
           <div class="modal-section">

@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070c18">
   <title>Immune Quest</title>
   <!-- The game's words in the player's language: loads locales/*.js and t() -->
-  <script src="lib/i18n.js?cachebust=237"></script>
+  <script src="lib/i18n.js?cachebust=243"></script>
   <!-- Home Screen web app? (sets the extra top spacing below the status bar) -->
   <script>
     if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
@@ -596,8 +596,6 @@
 
     /* Responsive */
     @media (max-width:860px) {
-      header { padding:0.875rem 1.25rem; }
-      .logo { font-size:1rem; }
       .main { grid-template-columns:1fr; padding:0.875rem; gap:1rem; }
       .health-status-wrap { min-width:10rem; }
       .patient-row { gap:0.5rem; }
@@ -628,21 +626,12 @@
       .game-card { padding:0.625rem 0.75rem; }
     }
   </style>
-  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=237">
+  <link rel="stylesheet" href="./games/shared/ui.css?cachebust=243">
   <style>
-    /* Landing-page header, in rem so it scales with the rest of this page
-       (overrides games/shared/ui.css, which stays px for the games). */
-    header { padding:0.875rem 1.25rem; max-width:87.5rem; }
+    /* Landing-page header: its size and buttons come from
+       games/shared/ui.css (shared with Stealth); only the text sizes here. */
     .logo  { font-size:1.3125rem; }
-    .header-right { gap:0.625rem; }
-    .header-outer .help-btn,
-    .header-outer .menu-btn {
-      height:2.5rem; min-width:2.5rem; padding:0 0.875rem; border-radius:0.5rem;
-      display:inline-flex; align-items:center; justify-content:center; gap:0.4rem;
-    }
     .header-outer .help-btn { font-size:0.875rem; }
-    .header-outer .menu-btn { font-size:0.6875rem; }
-    .header-outer .menu-btn.icon-only { padding:0; }
     .header-outer .menu-btn .hdr-icon { font-size:1rem; line-height:1; }
   </style>
 </head>
@@ -914,14 +903,14 @@
     <!-- Self-report panel: game stays visible behind it so the player can read their score -->
     <div class="score-report" id="score-report">
       <div class="score-report-stage" id="score-report-stage-ask">
-        <div class="score-report-title" data-i18n="scoreReport.question">Did you complete the mission?</div>
+        <div class="score-report-title" id="score-report-question" data-i18n="scoreReport.question">Did you complete the mission?</div>
         <div class="score-report-actions">
-          <button class="score-report-btn primary" onclick="scoreReportWon()" data-i18n="scoreReport.yes">✓ Yes, I won!</button>
-          <button class="score-report-btn" onclick="scoreReportNotYet()" data-i18n="scoreReport.notYet">Not yet</button>
+          <button class="score-report-btn primary" id="score-report-yes" onclick="scoreReportWon()" data-i18n="scoreReport.yes">✓ Yes, I won!</button>
+          <button class="score-report-btn" id="score-report-no" onclick="scoreReportNotYet()" data-i18n="scoreReport.notYet">Not yet</button>
         </div>
       </div>
       <div class="score-report-stage" id="score-report-stage-score" style="display:none;">
-        <div class="score-report-title" data-i18n="scoreReport.niceWork">Nice work!</div>
+        <div class="score-report-title" id="score-report-score-title" data-i18n="scoreReport.niceWork">Nice work!</div>
         <div class="score-report-sub" data-i18n="scoreReport.enterScore">Enter the score shown on screen:</div>
         <input type="number" id="score-report-input" class="score-report-input" min="0" inputmode="numeric" placeholder="Score" data-i18n-placeholder="scoreReport.placeholder">
         <button class="score-report-btn primary" onclick="scoreReportSubmit()" data-i18n="scoreReport.confirm">Confirm →</button>
@@ -951,7 +940,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.03"}'>© Version 1.03 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.04"}'>© Version 1.04 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -1831,21 +1820,23 @@ function requestCloseGame() {
   const replay = localStorage.getItem('iq_cleared_' + type) === '1'
               && sessionStorage.getItem('iq_relapse') !== type;
   const best = parseInt(localStorage.getItem('iq_score_' + type) || '0', 10);
-  const q = document.querySelector('#score-report-stage-ask .score-report-title');
-  const yes = document.querySelector('#score-report-stage-ask .score-report-btn.primary');
-  const no = document.querySelector('#score-report-stage-ask .score-report-btn:not(.primary)');
-  const title = document.querySelector('#score-report-stage-score .score-report-title');
-  if (replay) {
-    q.textContent = best > 0 ? t('scoreReport.highScoreQuestion', { n: best }) : t('scoreReport.highScoreQuestionNoBest');
-    yes.textContent = t('scoreReport.highScoreYes');
-    no.textContent = t('scoreReport.highScoreNo');
-    title.textContent = t('scoreReport.highScoreNiceWork');
-  } else {
-    q.textContent = t('scoreReport.question');
-    yes.textContent = t('scoreReport.yes');
-    no.textContent = t('scoreReport.notYet');
-    title.textContent = t('scoreReport.niceWork');
-  }
+  const texts = !replay ? {
+    question: t('scoreReport.question'),
+    yes:      t('scoreReport.yes'),
+    no:       t('scoreReport.notYet'),
+    title:    t('scoreReport.niceWork'),
+  } : {
+    question: best > 0 ? t('scoreReport.highScoreQuestion', { n: best })
+                       : t('scoreReport.highScoreQuestionNoBest'),
+    yes:      t('scoreReport.highScoreYes'),
+    no:       t('scoreReport.highScoreNo'),
+    title:    t('scoreReport.highScoreNiceWork'),
+  };
+  document.getElementById('score-report-question').textContent    = texts.question;
+  document.getElementById('score-report-yes').textContent         = texts.yes;
+  document.getElementById('score-report-no').textContent          = texts.no;
+  document.getElementById('score-report-score-title').textContent = texts.title;
+
   document.getElementById('score-report-stage-ask').style.display = 'flex';
   document.getElementById('score-report-stage-score').style.display = 'none';
   document.getElementById('score-report-input').value = '';
@@ -2334,7 +2325,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=237"></script>
+<script src="./games/shared/ui.js?cachebust=243"></script>
 
 <script>
 // Initialize shared UI for main hub

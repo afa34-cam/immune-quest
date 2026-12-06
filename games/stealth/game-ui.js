@@ -176,10 +176,14 @@ function appendScrollArrowPair(wrap, cardsRow) {
 const CARD_ART_LANGUAGES = ['en', 'nl'];
 const NO_ART_IDS = new Set([]);
 
+// Raise after redrawing the card images (tools/make-card-text.py), so
+// browsers and the Home Screen web app fetch the new ones.
+const CARD_ART_VERSION = 2;
+
 function getCardArtPath(card) {
   if (NO_ART_IDS.has(card.id)) return null;
   const lang = CARD_ART_LANGUAGES.includes(I18N.lang) ? I18N.lang : 'en';
-  return `assets/cards/${lang}/${card.id}.png`;
+  return `assets/cards/${lang}/${card.id}.png?v=${CARD_ART_VERSION}`;
 }
 
 // One card as a clickable face with an ⓘ button (opens the info pop-up)
@@ -309,44 +313,59 @@ function setCompactGameHeader(on) {
   const buttons = from.querySelector('.header-right');
   if (logoWrap) to.appendChild(logoWrap);
   if (buttons) to.appendChild(buttons);
-  // One grid column per square button (Fullscreen may not be offered), so
-  // the back button below spans exactly that row's width.
-  if (on && buttons) corner.style.setProperty('--corner-cols', buttons.children.length);
   if (on) {
+    // One grid column per square button, so the rows above span exactly
+    // that width. Fullscreen may not be offered; the flag isn't shown here.
+    if (buttons) {
+      const squares = buttons.querySelectorAll(':scope > :not(.lang-switch)').length;
+      corner.style.setProperty('--corner-cols', squares);
+    }
     fitGameCorner();
-    // Orbitron may still be loading: measure again once it's in.
-    document.fonts?.ready.then(fitGameCorner);
+    // The logo font (Orbitron) may still be loading: fit again once it is.
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(fitGameCorner);
   } else {
-    const logo = header.querySelector('.logo');
-    if (logo) logo.style.fontSize = '';
+    header.querySelector('.logo')?.style.removeProperty('font-size');
   }
 }
 
-// Tablet corner: the ← IMMUNE QUEST button as tall as the folded mission
-// log bar, and the logo scaled to span the button row exactly (its width
-// differs per language).
+// Tablet corner sizing (see "Tablet header" in index.html):
+// - the ← IMMUNE QUEST button as tall as the folded mission log bar;
+// - the logo scaled to span the button row exactly, whatever its length
+//   in the player's language.
 function fitGameCorner() {
   const corner = document.getElementById('game-corner');
-  if (!document.documentElement.classList.contains('compact-game-header') || !corner) return;
+  if (!corner || !document.documentElement.classList.contains('compact-game-header')) return;
+
+  // Folded log bar = its toggle row + top and bottom padding (equal when
+  // folded) + top and bottom border.
   const toggle = document.getElementById('narration-toggle');
   const log = document.getElementById('narration-col');
   if (toggle && log) {
-    const cs = getComputedStyle(log);
-    const collapsedH = toggle.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth) * 2
-      + parseFloat(cs.paddingTop); // folded bar: bottom padding = top padding
-    corner.style.setProperty('--log-bar-h', collapsedH + 'px');
+    const style = getComputedStyle(log);
+    const barHeight = toggle.offsetHeight
+      + 2 * parseFloat(style.paddingTop)
+      + 2 * parseFloat(style.borderTopWidth);
+    corner.style.setProperty('--log-bar-h', barHeight + 'px');
   }
+
   const logo = corner.querySelector('.logo');
   if (!logo) return;
-  logo.style.fontSize = '';
-  const target = logo.clientWidth;
-  for (let i = 0; i < 2; i++) { // second pass corrects for letter-spacing
+  // Width of the button row, from the grid itself (columns + gaps).
+  const grid = getComputedStyle(corner);
+  const columns = grid.gridTemplateColumns.split(' ').map(parseFloat);
+  const rowWidth = columns.reduce((sum, w) => sum + w, 0)
+    + (columns.length - 1) * parseFloat(grid.columnGap);
+  logo.style.removeProperty('font-size');
+  // Scale the font by how far the text is from the row width. A second
+  // pass corrects for letter-spacing, which doesn't scale with the font.
+  // (offsetWidth, not getBoundingClientRect(): unaffected by any zoom.)
+  for (let pass = 0; pass < 2; pass++) {
     logo.style.width = 'max-content';
-    const natural = logo.getBoundingClientRect().width;
-    logo.style.width = '';
-    if (!natural || !target) return;
-    const size = parseFloat(getComputedStyle(logo).fontSize) * target / natural;
-    logo.style.fontSize = size + 'px';
+    const textWidth = logo.offsetWidth;
+    logo.style.removeProperty('width');
+    if (!textWidth || !rowWidth) return;
+    const fontSize = parseFloat(getComputedStyle(logo).fontSize);
+    logo.style.fontSize = (fontSize * rowWidth / textWidth) + 'px';
   }
 }
 
@@ -2185,25 +2204,34 @@ function alignEndScreenBoard() {
   alignNarrationToBoard(); // the board just moved — keep the log level with it
 }
 
-// Header ← button: back to the virus select screen. Asks first while a
-// mission is still in progress (a one-tap header button is easy to hit).
+// True when it's fine to leave the current mission: it's over, or the
+// player confirms giving it up (a one-tap header button is easy to hit).
+function confirmLeaveMission() {
+  if (activeGame.state !== 'playing') return true;
+  return confirm(I18N.t(activeGame.isTutorial ? 'tutorial.leaveQuestion' : 'end.restartQuestion'));
+}
+
+// Header ← button: back to the virus select screen.
 function backToSelectScreen() {
-  if (!activeGame) return;
-  const question = I18N.t(activeGame.isTutorial ? 'tutorial.leaveQuestion' : 'end.restartQuestion');
-  if (activeGame.state === 'playing' && !confirm(question)) return;
+  if (!activeGame || !confirmLeaveMission()) return;
   exitMission();
 }
 
-// Header ↺ button: starts the mission again with the same virus (the
-// saved loadout), or the tutorial again. Asks first while in progress.
+// Header ↺ button and the end screen's "Play Again": the mission again
+// with the same virus (the saved loadout), or the tutorial again.
 function restartMission() {
-  if (!activeGame) return;
+  if (!activeGame || !confirmLeaveMission()) return;
   const tutorial = activeGame.isTutorial;
-  const question = I18N.t(tutorial ? 'tutorial.leaveQuestion' : 'end.restartQuestion');
-  if (activeGame.state === 'playing' && !confirm(question)) return;
   exitMission();
   if (tutorial) startTutorial();
   else startMission();
+}
+
+// End screen's second button: after the tutorial it's "Real Mission" (to
+// the virus select screen); otherwise "Play Again".
+function endScreenPlayAgain() {
+  if (activeGame?.isTutorial) exitMission();
+  else restartMission();
 }
 
 // Switching language reloads the game (lib/i18n.js), which can't carry a

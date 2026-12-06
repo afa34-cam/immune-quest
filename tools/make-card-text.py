@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Draw the card names onto the blank card art, once per language.
 
-    python3 tools/make-card-text.py "<folder of blank cards>"
+    python3 tools/make-card-text.py ["<folder of blank cards>"]
 
-Reads "Immune - SMALL_<name>.png" from the blank-card folder and writes
+Reads "Immune - SMALL_<name>.png" from the blank-card folder (by default
+games/stealth/assets/cards - no text/, kept in the project so new
+languages can be drawn any time) and writes
 games/stealth/assets/cards/<lang>/<card id>.png for every language in
 locales/. The words come from the card names in locales/<lang>.js, so a
 card's name is translated once and the picture always matches it.
 
 After adding a language, run this and add its code to CARD_ART_LANGUAGES
-in games/stealth/game-ui.js.
+in games/stealth/game-ui.js. After any run, raise CARD_ART_VERSION there
+too, so browsers fetch the new pictures.
 
 Font: tools/fonts/Oxanium.ttf, semibold (SIL Open Font Licence), a
 smooth stand-in for the original Arcade Rounded. Needs Pillow
@@ -26,6 +29,13 @@ from locales import ROOT, available_languages, read_locale
 FONT = str(ROOT / 'tools' / 'fonts' / 'Oxanium.ttf')
 WEIGHT = 600
 OUT = ROOT / 'games' / 'stealth' / 'assets' / 'cards'
+BLANKS = OUT.parent / 'cards - no text'
+
+CARD_W, CARD_H = 302, 400  # blank card size in pixels
+# Space kept clear between the text and the card's edge, and between the
+# text and the art (pixels).
+EDGE = 26
+ART_GAP = 14
 
 WHITE, BLUE, CYAN, RED, GREEN = '#f5f5f9', '#79d0e7', '#5bcae8', '#ef4e6e', '#73bf43'
 ORGAN_COLOUR = {'intestine': '#ca9859', 'liver': '#10854a', 'lung': '#ed4799'}
@@ -93,8 +103,10 @@ def lines(texts, colours, styles, max_hs=(None, None)):
 def layout(name, S):
     """[(box, [lines])] for one card in one language. Boxes (x0, y0, x1, y1)
     are kept clear of each blank card's art."""
-    top = lambda y1: (8, 8, 294, y1)
-    bottom = lambda y0: (8, y0, 294, 394)
+    # Each layout gives where the art starts (top) or ends (bottom); the
+    # text box keeps EDGE from the card's edges and ART_GAP from the art.
+    top = lambda art_y: (EDGE, EDGE, CARD_W - EDGE, art_y - ART_GAP)
+    bottom = lambda art_y: (EDGE, art_y + ART_GAP, CARD_W - EDGE, CARD_H - EDGE)
     card = lambda key: caps(bare_name(S[f'card.{key}.name']))
     organ_id = name.rsplit('-', 1)[-1]
     organ = caps(S.get(f'organ.{organ_id}', ''))
@@ -125,8 +137,8 @@ def layout(name, S):
         return [(top(118), [L(card('antiviral'), RED, 'tall', 80)])]
     if name == 'antigenic-drift':
         first, second = two_lines(card('antigenicDrift'))
-        return [((8, 14, 270, 100), [L(first, CYAN, 'tall', 70, 'left')]),
-                ((150, 316, 294, 394), [L(second, RED, 'tall', 70, 'right')])]
+        return [((EDGE, EDGE, 270, 100 - ART_GAP), [L(first, CYAN, 'tall', 70, 'left')]),
+                ((150, 316 + ART_GAP, CARD_W - EDGE, CARD_H - EDGE), [L(second, RED, 'tall', 70, 'right')])]
     if name in ('infect-horizontal', 'infect-vertical'):
         key = 'horizontalSpread' if name == 'infect-horizontal' else 'verticalSpread'
         return [(top(142), lines(two_lines(card(key)), [WHITE] * 2, ['tall'] * 2, (66, 66)))]
@@ -198,9 +210,12 @@ def draw(card, boxes, gap=6):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) > 2:
         sys.exit(__doc__)
-    blanks = sorted(Path(sys.argv[1]).glob('Immune - SMALL_*.png'))
+    folder = Path(sys.argv[1]) if len(sys.argv) == 2 else BLANKS
+    blanks = sorted(folder.glob('Immune - SMALL_*.png'))
+    if not blanks:
+        sys.exit(f'No "Immune - SMALL_*.png" blank cards in {folder}')
     english = read_locale('en')
     for lang in available_languages():
         strings = {**english, **read_locale(lang)}  # English where a name isn't translated

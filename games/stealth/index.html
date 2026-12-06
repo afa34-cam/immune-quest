@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stealth Mission — Immune Quest</title>
 <!-- The game's words in the player's language: loads locales/*.js and t() -->
-<script src="../../lib/i18n.js?cachebust=237"></script>
+<script src="../../lib/i18n.js?cachebust=245"></script>
 <link rel="icon" type="image/png" href="../../assets/icons/app-icon.png">
 <link rel="apple-touch-icon" href="../../assets/icons/app-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?cachebust=237">
+<link rel="stylesheet" href="../shared/ui.css?cachebust=245">
 <style>
   /* ═══════════════════════════════════════════════════════════════
      STEALTH MISSION — page styles
@@ -31,10 +31,7 @@
     --card-bg:#131c33; --card-border:#2f4270;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  /* Slimmer header than the shared default (this page only) — the game
-     board is short on height, so every pixel here grows the board. */
-  .header-outer header{ padding:0.5rem 1.25rem; }
-  .header-outer .help-btn, .header-outer .menu-btn{ padding:0.3125rem 0.75rem; }
+  /* Header size and buttons: games/shared/ui.css (same as the main page). */
   .header-outer .logo{ font-size:1rem; }
   body{
     background:var(--bg); color:var(--text); font-family:'Nunito',sans-serif;
@@ -59,9 +56,6 @@
      part of each header button — see games/shared/ui.js). */
   .hdr-icon{ font-size:0.9375rem; }
   .help-btn{ font-size:0.9375rem; }
-  /* ↺ Restart: the glyph draws small, so it's sized up; the negative
-     margin keeps the button as tall as its neighbours. */
-  .header-outer #restart-trigger .hdr-icon{ font-size:1.375rem; line-height:1; margin:-0.0625rem 0; }
   /* Cyan hover for every header and end-screen button (the shared ? is
      green elsewhere). */
   .help-btn:hover{ border-color:var(--accent); color:var(--accent); }
@@ -316,8 +310,8 @@
     flex:none; width:1rem; height:1rem; background:currentColor;
     -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat;
   }
-  .back-btn-icon.icon-back{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg>"); }
-  .back-btn-icon.icon-restart{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12a7.5 7.5 0 1 0 2.2-5.3'/><path d='M4.5 4.5v4h4'/></svg>"); }
+  .back-btn-icon.icon-back{ --icon:var(--icon-back); }
+  .back-btn-icon.icon-restart{ --icon:var(--icon-restart); }
 
   /* ═══════════════════════════════════════════════════════════════
      HELP OVERLAY — first-visit tutorial, reopenable from the menu
@@ -429,13 +423,64 @@
   #hint-banner{ grid-column:1; grid-row:4; align-self:center; }
   #game-corner{ grid-column:1; grid-row:1; align-self:start; }
 
+  /* ── Line icons ── drawn as CSS masks in the button's colour, instead
+     of the text symbols ☰ ? ↺ ⛶, which come from different fonts and so
+     look different sizes and sit off-centre. Used by the square header
+     buttons below and the end screen's buttons (.back-btn-icon). */
+  :root{
+    --icon-back:       url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg>");
+    --icon-restart:    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12a7.5 7.5 0 1 0 2.2-5.3'/><path d='M4.5 4.5v4h4'/></svg>");
+    --icon-menu:       url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16M4 12h16M4 18h16'/></svg>");
+    --icon-help:       url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 9a3 3 0 1 1 4.2 2.75c-.75.35-1.2 1.05-1.2 1.85V15'/><circle cx='12' cy='19' r='0.6' fill='black'/></svg>");
+    --icon-fullscreen: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>");
+    --icon-exit-fullscreen: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></svg>");
+  }
+
+  /* ── Square icon buttons ── in the game page header, and in the tablet
+     corner (below). Labels ("MENU", "?" …) are hidden with font-size 0 and
+     the icon is drawn instead, centred. No gap or letter-spacing: hidden
+     text still takes up that space and pushed the icon off-centre. */
+  :is(.game-corner, body.in-game .header-outer) :is(.menu-btn, .help-btn){
+    width:2.75rem; height:2.75rem; min-width:0; padding:0; box-sizing:border-box;
+    display:inline-flex; align-items:center; justify-content:center; gap:0; letter-spacing:0;
+  }
+  :is(.game-corner, body.in-game .header-outer) :is(#menu-trigger, .help-btn, .menu-btn .hdr-icon){ font-size:0; }
+  /* (::before can't go inside :is(), hence two selectors.) */
+  :is(.game-corner, body.in-game .header-outer) .menu-btn .hdr-icon,
+  :is(.game-corner, body.in-game .header-outer) .help-btn::before{
+    content:''; display:block; width:1.25rem; height:1.25rem; margin:0; background:currentColor;
+    -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat;
+  }
+  :is(.game-corner, body.in-game .header-outer) #select-back-trigger .hdr-icon{ --icon:var(--icon-back); }
+  :is(.game-corner, body.in-game .header-outer) #restart-trigger .hdr-icon{ --icon:var(--icon-restart); }
+  :is(.game-corner, body.in-game .header-outer) #menu-trigger .hdr-icon{ --icon:var(--icon-menu); }
+  :is(.game-corner, body.in-game .header-outer) .help-btn::before{ --icon:var(--icon-help); }
+  :is(.game-corner, body.in-game .header-outer) #fullscreen-trigger .hdr-icon{ --icon:var(--icon-fullscreen); }
+  :is(.game-corner, body.in-game .header-outer) #fullscreen-trigger.is-fullscreen .hdr-icon{ --icon:var(--icon-exit-fullscreen); }
+
+  /* ← Back to select and ↺ Restart: only during a mission. */
+  #restart-trigger, #select-back-trigger{ display:none; }
+  body.in-game #restart-trigger, body.in-game #select-back-trigger{ display:inline-flex; }
+
+  /* ── Game page header (desktop) ── square buttons at the header's own
+     button size (the flag keeps its picture), in this order:
+     ← back, ↺ restart, ?, flag, ☰ menu, ⛶ fullscreen. */
+  body.in-game .header-outer :is(.menu-btn, .help-btn){ width:2rem; height:2rem; }
+  body.in-game .header-outer #select-back-trigger{ order:1; }
+  body.in-game .header-outer #restart-trigger{ order:2; }
+  body.in-game .header-outer #help-trigger{ order:3; }
+  body.in-game .header-outer .lang-switch{ order:4; }
+  body.in-game .header-outer #menu-trigger{ order:5; }
+  body.in-game .header-outer #fullscreen-trigger{ order:6; }
+
   /* ── Tablet header (.compact-game-header on <html>, in game only) ──
      The page header is removed to give the board its height; its elements
      move into #game-corner (setCompactGameHeader(), game-ui.js):
-       [ ← IMMUNE QUEST ]       ← exactly as wide as the button row
-       logo
-       [←] [☰] [?] [↺] [⛶]      ← square buttons (⛶ only when offered)
-     A grid with one column per square button (--corner-cols, set in JS). */
+       [ ← IMMUNE QUEST ]       ← as tall as the folded mission log bar
+       logo                     ← scaled to the row's width (fitGameCorner())
+       [←] [☰] [?] [↺] [⛶]      ← finger-sized squares (⛶ only when offered)
+     A grid with one column per square button (--corner-cols, set in JS).
+     No flag here: the language is in the menu. */
   .game-corner{ display:none; }
   :root.compact-game-header body.in-game .header-outer{ display:none; }
   :root.compact-game-header .game-corner{
@@ -444,33 +489,7 @@
   }
   .game-corner .logo-wrap, .game-corner .header-right{ display:contents; }
   .game-corner .logo-wrap > div:not(.logo){ display:none; } /* the header's divider line */
-  .game-corner .logo{
-    order:0; grid-column:1 / -1; font-size:0.9375rem; white-space:nowrap; margin-bottom:0.125rem;
-  }
-  .game-corner .header-right > *{ order:1; }
-  /* Square, finger-sized buttons. No gap or letter-spacing: the hidden
-     "MENU" text still takes up that space and pushed ☰ off-centre. */
-  /* Filled with the header's colour (its see-through navy over this page,
-     made solid), so the page's grid pattern doesn't show through — here
-     the buttons sit on the page, not on the header. */
-  .game-corner .menu-btn, .game-corner .help-btn, .game-corner .back-link{ background:#080b18; }
-  .game-corner .menu-btn, .game-corner .help-btn{
-    width:2.75rem; height:2.75rem; min-width:0; padding:0; box-sizing:border-box;
-    display:inline-flex; align-items:center; justify-content:center; gap:0; letter-spacing:0;
-  }
-  /* Icons drawn as identical line icons (CSS masks in the button colour)
-     instead of the text symbols ☰ ? ↺ ⛶, which come from different fonts
-     and so look different sizes. The text is hidden with font-size 0. */
-  .game-corner #menu-trigger, .game-corner .help-btn, .game-corner .menu-btn .hdr-icon{ font-size:0; }
-  .game-corner .menu-btn .hdr-icon, .game-corner .help-btn::before{
-    content:''; display:block; width:1.25rem; height:1.25rem; background:currentColor;
-    -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat;
-  }
-  .game-corner #menu-trigger .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16M4 12h16M4 18h16'/></svg>"); }
-  .game-corner .help-btn::before{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 9a3 3 0 1 1 4.2 2.75c-.75.35-1.2 1.05-1.2 1.85V15'/><circle cx='12' cy='19' r='0.6' fill='black'/></svg>"); }
-  .game-corner #restart-trigger .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12a7.5 7.5 0 1 0 2.2-5.3'/><path d='M4.5 4.5v4h4'/></svg>"); }
-  .game-corner #fullscreen-trigger .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>"); }
-  .game-corner #fullscreen-trigger.is-fullscreen .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></svg>"); }
+  .game-corner .lang-switch{ display:none; }
   .game-corner .back-link{
     order:-1; grid-column:1 / -1; margin-bottom:0.25rem;
     display:inline-flex; align-items:center; justify-content:center; gap:0.375rem;
@@ -480,10 +499,14 @@
   }
   .game-corner .back-link .hdr-icon{ font-size:0.875rem; }
   .game-corner .back-link:hover{ border-color:var(--accent); }
-  .game-corner #select-back-trigger .hdr-icon{ --icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 12H5M11 6l-6 6 6 6'/></svg>"); }
-  /* Restart and Back to select (header) only during a mission. */
-  #restart-trigger, #select-back-trigger{ display:none; }
-  body.in-game #restart-trigger, body.in-game #select-back-trigger{ display:inline-flex; align-items:center; justify-content:center; }
+  .game-corner .logo{
+    order:0; grid-column:1 / -1; font-size:0.9375rem; white-space:nowrap; margin-bottom:0.125rem;
+  }
+  .game-corner .header-right > *{ order:1; }
+  /* Filled with the header's colour (its see-through navy over this page,
+     made solid), so the page's grid pattern doesn't show through — here
+     the buttons sit on the page, not on the header. */
+  .game-corner :is(.menu-btn, .help-btn, .back-link){ background:#080b18; }
 
   /* Left column beside the boards: the phase tracker. */
   .side-col{
@@ -792,18 +815,19 @@
   }
   .card-face-icon{ font-size:1rem; }
   .card-face-name{ font-family:'Orbitron',monospace; font-size:0.5rem; letter-spacing:.3px; color:var(--text); line-height:1.2; }
-  /* ⓘ button centred on the top-right corner, on a small --card-bg disc
-     so it reads over busy art; sized to fit the banner rows' spare height
-     without being clipped. */
+  /* ⓘ button on the top-right corner, sitting mostly outside the card and
+     see-through, so it doesn't hide the card's title. Solid on hover.
+     Sized to fit the banner rows' spare height without being clipped. */
   .card-info-btn{
-    position:absolute; top:-0.1875rem; right:-0.1875rem; z-index:2;
+    position:absolute; top:-0.25rem; right:-0.3125rem; z-index:2;
     width:1rem; height:1rem;
     display:flex; align-items:center; justify-content:center;
-    background:var(--card-bg); border:none; border-radius:50%;
-    color:var(--muted);
+    background:rgba(19,28,51,.55); /* --card-bg, see-through */
+    border:none; border-radius:50%;
+    color:var(--muted); opacity:.7; transition:opacity .15s;
     font-size:0.75rem; font-weight:700; line-height:1; cursor:pointer; padding:0;
   }
-  .card-info-btn:hover{ color:var(--stealth); }
+  .card-info-btn:hover{ color:var(--stealth); opacity:1; background:var(--card-bg); }
   /* Turns-remaining badge on the bottom-right corner — coloured, since a
      countdown should catch the eye. */
   .card-face-turns-badge{
@@ -1200,7 +1224,7 @@
   .draft-minimise{ display:inline-flex; align-items:center; padding:0.25rem; }
   /* Draft cards are shown large, so their ⓘ badge is larger too. */
   #draft-cards .card-info-btn{
-    width:1.5rem; height:1.5rem; top:-0.375rem; right:-0.375rem; font-size:1.125rem;
+    width:1.5rem; height:1.5rem; top:-0.5rem; right:-0.5rem; font-size:1.125rem;
   }
   /* Three offered cards share the row evenly. */
   .draft-cards{ display:flex; gap:1.125rem; flex:1; min-width:0; }
@@ -1694,8 +1718,8 @@
           <div class="end-score-badge" id="end-score-badge" data-i18n="end.newHighScore">★ New High Score!</div>
         </div>
         <div class="end-screen-buttons">
-          <div class="back-btn" onclick="backToPlatform(STEALTH_GAME_CONFIG.backLinkHref)"><span class="back-btn-icon icon-back"></span> <span data-i18n="end.toPatient">To Patient</span></div>
-          <div class="back-btn" onclick="exitMission()"><span class="back-btn-icon icon-restart"></span> <span id="end-play-again-label" data-i18n="end.playAgain">Play Again</span></div>
+          <div class="back-btn" onclick="exitMission()"><span class="back-btn-icon icon-back"></span> <span data-i18n="end.selectVirus">Select Virus</span></div>
+          <div class="back-btn" onclick="endScreenPlayAgain()"><span class="back-btn-icon icon-restart"></span> <span id="end-play-again-label" data-i18n="end.playAgain">Play Again</span></div>
         </div>
       </div>
     </div>
@@ -1894,23 +1918,21 @@ const STEALTH_GAME_CONFIG = {
   showRestartButton: true,
   // ← back to the virus select screen (in a mission only).
   showSelectBackButton: true,
-  // No flag here: the language can be changed from the menu.
-  hideLanguageFlag: true,
   showFooter: false,
   menuType: 'simple',
 };
 </script>
 
-<script src="../shared/ui.js?cachebust=237"></script>
+<script src="../shared/ui.js?cachebust=245"></script>
 
 <!-- Mission engine -->
-<script src="config.js?cachebust=237"></script>
-<script src="board.js?cachebust=237"></script>
-<script src="cards.js?cachebust=237"></script>
-<script src="game.js?cachebust=237"></script>
-<script src="game-ui.js?cachebust=237"></script>
-<script src="tutorial-game.js?cachebust=237"></script>
-<script src="tutorial.js?cachebust=237"></script>
+<script src="config.js?cachebust=245"></script>
+<script src="board.js?cachebust=245"></script>
+<script src="cards.js?cachebust=245"></script>
+<script src="game.js?cachebust=245"></script>
+<script src="game-ui.js?cachebust=245"></script>
+<script src="tutorial-game.js?cachebust=245"></script>
+<script src="tutorial.js?cachebust=245"></script>
 
 <script>
 // Build the shared header and menu.

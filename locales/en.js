@@ -389,7 +389,7 @@ IQ_STRINGS.en = {
   'log.title': 'Mission Log',
   'end.finalScore': 'Final Score',
   'end.newHighScore': '★ New High Score!',
-  'end.toPatient': 'To Patient',
+  'end.selectVirus': 'Select Virus',
   'stealth.draft.title': 'Select two cards to take in hand',
   'stealth.draft.select': 'Select',
   'stealth.trade.title': 'Trade 3 cards for 1 of choice',
