@@ -48,7 +48,8 @@ const HINT_TEXT = {
 };
 
 // Sound effects (CC0, assets/sfx/). Muted via the shared Settings toggle
-// (iq_sound_muted — see gameSetSound(), games/shared/ui.js).
+// (iq_sound_muted — see gameSetSound(), games/shared/ui.js). The 'click'
+// button sound has its own toggle instead (iq_tap_muted — gameSetTapSound()).
 const SFX = {
   'mutation-loss': 'assets/sfx/mutation-loss.wav', // a mutation event that WEAKENS the virus (escape/latency/speed/tropism loss)
   'mutation-gain': 'assets/sfx/mutation-gain.wav', // a mutation event that STRENGTHENS the virus (escape/latency/speed/tropism gain)
@@ -82,7 +83,8 @@ if (_audioCtx) {
 }
 
 function playSound(id) {
-  if (localStorage.getItem('iq_sound_muted') === '1') return;
+  const muteKey = id === 'click' ? 'iq_tap_muted' : 'iq_sound_muted';
+  if (localStorage.getItem(muteKey) === '1') return;
   const src = SFX[id];
   if (!src) return;
   const buffer = _sfxBuffers[id];

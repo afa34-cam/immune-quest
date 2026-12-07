@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070c18">
   <title>Immune Quest</title>
   <!-- The game's words in the player's language: loads locales/*.js and t() -->
-  <script src="lib/i18n.js?cachebust=243"></script>
+  <script src="lib/i18n.js?cachebust=247"></script>
   <!-- Home Screen web app? (sets the extra top spacing below the status bar) -->
   <script>
     if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
@@ -940,7 +940,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.05"}'>© Version 1.05 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.06"}'>© Version 1.06 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -976,6 +976,13 @@
             <span data-i18n="settings.sound">Sound effects</span>
             <label class="toggle-switch">
               <input type="checkbox" id="toggle-sound" onchange="setSound(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
+            <span data-i18n="settings.tapSound">Tap sound</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-tap-sound" onchange="setTapSound(this.checked)">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -2246,11 +2253,16 @@ function setTracking(on) {
 function setSound(on) {
   localStorage.setItem('iq_sound_muted', on ? '0' : '1');
 }
+// Button tap/click sound — its own 'iq_tap_muted' setting, independent of
+// the sound effects above (also shared with the games).
+function setTapSound(on) {
+  localStorage.setItem('iq_tap_muted', on ? '0' : '1');
+}
 
 // Selection/tap sound — the same file Stealth Mission uses for its buttons.
 // Decoded once via Web Audio so it plays instantly (falls back to <audio>),
 // and played on pointerdown for any element (or ancestor) with an onclick.
-// Respects the shared 'iq_sound_muted' setting.
+// Respects the shared 'iq_tap_muted' setting (not 'iq_sound_muted').
 const CLICK_SFX = 'assets/audio/546079__stavsounds__button-selected.wav';
 const CLICK_SFX_VOLUME = 0.5;
 const _clickCtxClass = window.AudioContext || window.webkitAudioContext;
@@ -2265,7 +2277,7 @@ if (_clickCtx) {
     .catch(() => {}); // stays on the <audio> fallback
 }
 function playClickSound() {
-  if (localStorage.getItem('iq_sound_muted') === '1') return;
+  if (localStorage.getItem('iq_tap_muted') === '1') return;
   if (_clickCtx && _clickBuffer) {
     if (_clickCtx.state === 'suspended') _clickCtx.resume();
     const source = _clickCtx.createBufferSource();
@@ -2352,6 +2364,7 @@ function submitFeedback() {
 // muted convention as the tracking toggle above.
 (function() {
   document.getElementById('toggle-sound').checked = localStorage.getItem('iq_sound_muted') !== '1';
+  document.getElementById('toggle-tap-sound').checked = localStorage.getItem('iq_tap_muted') !== '1';
 })();
 
 // ════════════════════════════════════════════════
@@ -2372,7 +2385,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=244"></script>
+<script src="./games/shared/ui.js?cachebust=247"></script>
 
 <script>
 // Initialize shared UI for main hub

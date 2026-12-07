@@ -130,6 +130,7 @@ IQ_STRINGS.en = {
   'settings.shareStatsSub': 'Helps us understand how the game is used. No personal data collected.',
   'settings.privacyText': 'We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, a privacy-first analytics tool, to count which games are opened and how often. It uses no cookies and never stores IP addresses or any other personal data — every visit is completely anonymous. These numbers help us show evidence of public engagement when reporting to the University and our funders.',
   'settings.sound': 'Sound effects',
+  'settings.tapSound': 'Tap sound',
   'settings.language': 'Language',
   'language.leaveQuestion': 'Change the language? The game restarts and this mission will be lost.',
   'settings.playFullScreen': 'Play full-screen',

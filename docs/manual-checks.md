@@ -47,6 +47,7 @@ Devices: **iPad web app** = opened from the Home Screen icon ·
       top row of cells; it opens/closes and keeps the open/closed state
       you had during the game.
 - [ ] Tap/click sounds play straight away (no delay), incl. on iPad.
+- [ ] Settings → Tap sound off silences button taps (hub + Stealth) but game sound effects still play; Sound effects off leaves taps on.
 - [ ] Cytokine placement looks sensible (blocks the open edges beside and
       below the infection, biggest shape first).
 - [ ] Organ icons show above LIVER / LUNG / INTESTINE with no overlap.

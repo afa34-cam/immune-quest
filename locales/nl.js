@@ -104,6 +104,7 @@ IQ_STRINGS.nl = {
   "settings.shareStatsSub": "Help ons begrijpen hoe het spel wordt gebruikt. Er worden geen persoonsgegevens gebruikt of opgeslagen.",
   "settings.privacyText": "Wij gebruiken <a href=\"https://www.goatcounter.com\" target=\"_blank\" rel=\"noopener\">GoatCounter</a>, een privacyvriendelijke analysetool, om anoniem te tellen welke spellen geopend worden en hoe vaak. Deze tool gebruikt geen cookies en slaat nooit IP-adressen of andere persoonsgegevens op, elk bezoek aan Immune Quest is volledig anoniem. Deze cijfers helpen ons de maatschappelijke betrokkenheid aan te tonen wanneer we verslag uitbrengen aan de universiteit en onze subsidieverstrekkers.",
   "settings.sound": "Geluidseffecten",
+  "settings.tapSound": "Tikgeluid",
   "settings.language": "Taal",
   "language.leaveQuestion": "Taal veranderen? Het spel begint opnieuw en de missie wordt niet bewaard.",
   "settings.playFullScreen": "Volledig scherm spelen",

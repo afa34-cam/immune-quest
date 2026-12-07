@@ -334,7 +334,7 @@ function setupSimpleMenu(config) {
             <div class="modal-section-title">${t('app.name')}</div>
             <div class="about-text">
               ${t('about.text')}<br><br>
-              <span style="color:var(--muted)">${t('about.credits', { version: '1.05' })}</span>
+              <span style="color:var(--muted)">${t('about.credits', { version: '1.06' })}</span>
             </div>
           </div>
           <div class="modal-section">
@@ -369,6 +369,13 @@ function setupSimpleMenu(config) {
               ${t('settings.sound')}
               <label class="toggle-switch">
                 <input type="checkbox" id="game-toggle-sound" onchange="gameSetSound(this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
+              ${t('settings.tapSound')}
+              <label class="toggle-switch">
+                <input type="checkbox" id="game-toggle-tap-sound" onchange="gameSetTapSound(this.checked)">
                 <span class="toggle-slider"></span>
               </label>
             </div>
@@ -427,6 +434,9 @@ function setupSimpleMenu(config) {
   const soundToggleEl = document.getElementById('game-toggle-sound');
   if (soundToggleEl) soundToggleEl.checked = localStorage.getItem('iq_sound_muted') !== '1';
 
+  const tapToggleEl = document.getElementById('game-toggle-tap-sound');
+  if (tapToggleEl) tapToggleEl.checked = localStorage.getItem('iq_tap_muted') !== '1';
+
   setupStarRating('game-feedback-rating');
   showLanguagePicker('game-language-section', 'game-language-picker');
 }
@@ -482,6 +492,11 @@ function gameSetTracking(on) {
 // Sound on/off — the setting is shared localStorage, read by every game.
 function gameSetSound(on) {
   localStorage.setItem('iq_sound_muted', on ? '0' : '1');
+}
+
+// Button tap/click sound on/off — separate from the sound effects above.
+function gameSetTapSound(on) {
+  localStorage.setItem('iq_tap_muted', on ? '0' : '1');
 }
 
 function gameResetProgress() {
