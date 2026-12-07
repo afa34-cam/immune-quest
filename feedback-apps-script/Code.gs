@@ -21,6 +21,10 @@ function doPost(e) {
     var rating = (typeof data.rating === 'number' && data.rating >= 0 && data.rating <= 5)
       ? Math.round(data.rating) : 0;
     var text = (typeof data.text === 'string') ? data.text.slice(0, 2000).trim() : '';
+    // Text starting with = + - @ would be stored as a spreadsheet formula
+    // (which can fetch web pages or make links when the Sheet is opened).
+    // A leading apostrophe makes Sheets keep it as plain text.
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
 
     if (!text && !rating) {
       return jsonResponse({ ok: false, error: 'empty submission' });
@@ -31,7 +35,7 @@ function doPost(e) {
 
     return jsonResponse({ ok: true });
   } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
+    return jsonResponse({ ok: false, error: 'bad request' }); // no internals
   }
 }
 

@@ -9,7 +9,9 @@
 //    4. Menu — full (platform page; markup lives in index.html)
 //    5. Menu — simple (games; built here), star rating, and the
 //       settings / share / feedback actions
-//    6. Utility
+//    6. Sound — the two sound settings, the page's audio player, and the
+//       button tap sound
+//    7. Utility
 //
 //  Words come from t() (lib/i18n.js, loaded first by every page).
 // ════════════════════════════════════════════════════════════════════════════════
@@ -334,7 +336,7 @@ function setupSimpleMenu(config) {
             <div class="modal-section-title">${t('app.name')}</div>
             <div class="about-text">
               ${t('about.text')}<br><br>
-              <span style="color:var(--muted)">${t('about.credits', { version: '1.07' })}</span>
+              <span style="color:var(--muted)">${t('about.credits', { version: '1.08' })}</span>
             </div>
           </div>
           <div class="modal-section">
@@ -368,14 +370,14 @@ function setupSimpleMenu(config) {
             <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center;">
               ${t('settings.sound')}
               <label class="toggle-switch">
-                <input type="checkbox" id="game-toggle-sound" onchange="gameSetSound(this.checked)">
+                <input type="checkbox" id="game-toggle-sound" onchange="setSoundEffectsOn(this.checked)">
                 <span class="toggle-slider"></span>
               </label>
             </div>
             <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
               ${t('settings.tapSound')}
               <label class="toggle-switch">
-                <input type="checkbox" id="game-toggle-tap-sound" onchange="gameSetTapSound(this.checked)">
+                <input type="checkbox" id="game-toggle-tap-sound" onchange="setTapSoundOn(this.checked)">
                 <span class="toggle-slider"></span>
               </label>
             </div>
@@ -418,7 +420,7 @@ function setupSimpleMenu(config) {
                 <span class="star" data-value="5">★</span>
               </div>
             </div>
-            <textarea class="feedback-area" id="game-feedback-text" placeholder="${t('feedback.placeholder')}" style="margin-top:0.625rem;"></textarea>
+            <textarea class="feedback-area" id="game-feedback-text" maxlength="2000" placeholder="${t('feedback.placeholder')}" style="margin-top:0.625rem;"></textarea>
             <button class="feedback-submit" onclick="gameSubmitFeedback()">${t('feedback.send')}</button>
             <div id="game-feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;">${t('feedback.thanks')}</div>
           </div>
@@ -432,10 +434,10 @@ function setupSimpleMenu(config) {
   if (toggleEl) toggleEl.checked = localStorage.getItem('iq_no_track') !== '1';
 
   const soundToggleEl = document.getElementById('game-toggle-sound');
-  if (soundToggleEl) soundToggleEl.checked = localStorage.getItem('iq_sound_muted') !== '1';
+  if (soundToggleEl) soundToggleEl.checked = isSoundEffectsOn();
 
   const tapToggleEl = document.getElementById('game-toggle-tap-sound');
-  if (tapToggleEl) tapToggleEl.checked = localStorage.getItem('iq_tap_muted') !== '1';
+  if (tapToggleEl) tapToggleEl.checked = isTapSoundOn();
 
   setupStarRating('game-feedback-rating');
   showLanguagePicker('game-language-section', 'game-language-picker');
@@ -489,16 +491,6 @@ function gameSetTracking(on) {
   }
 }
 
-// Sound on/off — the setting is shared localStorage, read by every game.
-function gameSetSound(on) {
-  localStorage.setItem('iq_sound_muted', on ? '0' : '1');
-}
-
-// Button tap/click sound on/off — separate from the sound effects above.
-function gameSetTapSound(on) {
-  localStorage.setItem('iq_tap_muted', on ? '0' : '1');
-}
-
 function gameResetProgress() {
   if (window.self !== window.top) {
     postToPlatform({ type: 'iq_reset_progress' });
@@ -514,8 +506,8 @@ function gameShare(kind) {
     return;
   }
   const url = encodeURIComponent(location.href);
-  if (kind === 'twitter') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('share.message')) + '&url=' + url, '_blank');
-  else if (kind === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(t('share.messageShort')) + url, '_blank');
+  if (kind === 'twitter') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('share.message')) + '&url=' + url, '_blank', 'noopener');
+  else if (kind === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(t('share.messageShort')) + url, '_blank', 'noopener');
   else if (kind === 'email') location.href = 'mailto:?subject=' + encodeURIComponent(t('share.emailSubject')) + '&body=' + encodeURIComponent(t('share.emailBody')) + url;
   else if (kind === 'copy') {
     navigator.clipboard.writeText(location.href).then(() => gameShareDone('copy'));
@@ -531,10 +523,12 @@ function gameShareDone(kind) {
   }
 }
 
-// Feedback: embedded games pass it to the platform's submitFeedback();
-// standalone pages post straight to the same anonymous Google Apps Script
-// endpoint (setup: feedback-apps-script/README.md).
-const GAME_FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBJVOQ3tAi_5TDrMexUD_KIYuj2MDPN5jLyXPlwukk_SEzGnINQVTPCX-a8geL6Cr9/exec';
+// Feedback is anonymous (no email, account or identifying data): it goes
+// to a Google Apps Script Web App that adds {time, rating, text} to a
+// private Google Sheet (setup: feedback-apps-script/README.md). Used by the
+// platform's submitFeedback() and, on a standalone game page, below;
+// an embedded game passes its feedback to the platform.
+const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBJVOQ3tAi_5TDrMexUD_KIYuj2MDPN5jLyXPlwukk_SEzGnINQVTPCX-a8geL6Cr9/exec';
 
 function gameSubmitFeedback() {
   const textEl = document.getElementById('game-feedback-text');
@@ -546,7 +540,7 @@ function gameSubmitFeedback() {
     postToPlatform({ type: 'iq_submit_feedback', text, rating });
   } else {
     // no-cors + plain-text body = a CORS "simple request" (no preflight).
-    fetch(GAME_FEEDBACK_ENDPOINT, {
+    fetch(FEEDBACK_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
       body: JSON.stringify({ rating, text }),
@@ -565,7 +559,96 @@ if (window.self !== window.top) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════════
-//  6. UTILITY
+//  6. SOUND
+//  Two independent settings, saved on this device and read by every page:
+//    Sound effects (iq_sound_muted) — each game's own sounds (playSound()
+//                                     in a game, e.g. Stealth's game-ui.js)
+//    Tap sound     (iq_tap_muted)   — the click when a button is pressed,
+//                                     played from here on every page
+//  Stored as '1' = off, so both are on until a player turns them off.
+// ════════════════════════════════════════════════════════════════════════════════
+const SOUND_EFFECTS_OFF_KEY = 'iq_sound_muted';
+const TAP_SOUND_OFF_KEY = 'iq_tap_muted';
+
+function isSoundEffectsOn() { return localStorage.getItem(SOUND_EFFECTS_OFF_KEY) !== '1'; }
+function isTapSoundOn()     { return localStorage.getItem(TAP_SOUND_OFF_KEY) !== '1'; }
+function setSoundEffectsOn(on) { localStorage.setItem(SOUND_EFFECTS_OFF_KEY, on ? '0' : '1'); }
+function setTapSoundOn(on)     { localStorage.setItem(TAP_SOUND_OFF_KEY, on ? '0' : '1'); }
+
+// One Web Audio player for the page. Sounds are downloaded and decoded
+// once, then played from memory so they start instantly (a new <audio>
+// element per play lagged noticeably, especially on iPad). Browsers only
+// allow audio after the player touches the page, so the player is woken
+// on the first touch or key press.
+const SOUND_VOLUME = 0.5;
+const _AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const sharedAudio = _AudioContextClass ? new _AudioContextClass() : null;
+['pointerdown', 'keydown'].forEach(evt => document.addEventListener(evt, () => {
+  if (sharedAudio && sharedAudio.state === 'suspended') sharedAudio.resume();
+}, { passive: true }));
+
+// Downloads and decodes a sound. Resolves to the decoded sound, or to null
+// if that isn't possible (playSoundFile() then uses <audio> instead).
+function loadSound(url) {
+  if (!sharedAudio) return Promise.resolve(null);
+  return fetch(url)
+    .then(r => r.arrayBuffer())
+    .then(data => new Promise((ok, fail) => sharedAudio.decodeAudioData(data, ok, fail)))
+    .catch(() => null);
+}
+
+// Plays a sound: from memory if decoded (`decoded`, from loadSound()),
+// otherwise the file through an <audio> element.
+const _audioElements = {};
+function playSoundFile(url, decoded) {
+  if (sharedAudio && decoded) {
+    if (sharedAudio.state === 'suspended') sharedAudio.resume();
+    const source = sharedAudio.createBufferSource();
+    const gain = sharedAudio.createGain();
+    gain.gain.value = SOUND_VOLUME;
+    source.buffer = decoded;
+    source.connect(gain).connect(sharedAudio.destination);
+    source.start();
+    return;
+  }
+  // A copy per play, so overlapping plays don't cut each other off.
+  const base = _audioElements[url] || (_audioElements[url] = new Audio(url));
+  const copy = base.cloneNode();
+  copy.volume = SOUND_VOLUME;
+  copy.play().catch(() => {}); // blocked before the first touch — ignore
+}
+
+// The tap sound. Its path is worked out from this file's own address, so
+// it's right from the platform page and from inside a game folder.
+const TAP_SOUND_URL = new URL('../../assets/audio/546079__stavsounds__button-selected.wav',
+  document.currentScript.src).href;
+let _tapSoundDecoded = null;
+// Downloaded once the page has loaded, so it doesn't slow the first screen.
+window.addEventListener('load', () => {
+  loadSound(TAP_SOUND_URL).then(decoded => { _tapSoundDecoded = decoded; });
+}, { once: true });
+
+function playTapSound() {
+  if (isTapSoundOn()) playSoundFile(TAP_SOUND_URL, _tapSoundDecoded);
+}
+
+// Elements that shouldn't click because they have a sound of their own
+// (CSS selectors; a game adds to this, e.g. Stealth's cards and cells).
+const TAP_SOUND_EXCLUDE = [];
+
+// Every button press clicks: anything with an onclick handler, or inside
+// one. Played on pointerdown (the moment the finger or mouse button goes
+// down) rather than on click, which only fires on release.
+document.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return; // main button or touch only
+  for (let el = e.target; el instanceof Element; el = el.parentElement) {
+    if (el.disabled || TAP_SOUND_EXCLUDE.some(sel => el.matches(sel))) return;
+    if (el.onclick || el.hasAttribute('onclick')) { playTapSound(); return; }
+  }
+}, { passive: true });
+
+// ════════════════════════════════════════════════════════════════════════════════
+//  7. UTILITY
 // ════════════════════════════════════════════════════════════════════════════════
 function ensureSharedStyles() {
   if(document.getElementById('shared-ui-styles')) return;

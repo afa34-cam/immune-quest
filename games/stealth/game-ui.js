@@ -47,9 +47,9 @@ const HINT_TEXT = {
   noCytokines:  color => I18N.t('hint.noCytokines', { colour: _colourMid(color) }), // Cytokine Neutralisation with no shield of its colour
 };
 
-// Sound effects (CC0, assets/sfx/). Muted via the shared Settings toggle
-// (iq_sound_muted — see gameSetSound(), games/shared/ui.js). The 'click'
-// button sound has its own toggle instead (iq_tap_muted — gameSetTapSound()).
+// Sound effects (CC0, assets/sfx/), played through the shared audio player
+// in games/shared/ui.js (section 6) and silenced by the Sound effects
+// setting. The button tap sound is shared too, with its own setting.
 const SFX = {
   'mutation-loss': 'assets/sfx/mutation-loss.wav', // a mutation event that WEAKENS the virus (escape/latency/speed/tropism loss)
   'mutation-gain': 'assets/sfx/mutation-gain.wav', // a mutation event that STRENGTHENS the virus (escape/latency/speed/tropism gain)
@@ -57,79 +57,28 @@ const SFX = {
   'poof':          'assets/sfx/poof.mp3',          // anything removed from the board — NK Cell/T-Cell clear, Antibody Escape, Cytokine Neutralisation
   'cytokine-place':'assets/sfx/cytokine-place.wav',// a Cytokine shield placed on the board
   'antibody-place':'assets/sfx/antibody-place.mp3',// an Antibody shield placed on the board
-  'click':         '../../assets/audio/546079__stavsounds__button-selected.wav', // generic button press (shared with the main page)
   'powerup':       'assets/sfx/powerup.wav',       // replication speed increases
   'powerdown':     'assets/sfx/powerdown.wav',     // replication speed decreases
   'win':           'assets/sfx/win.wav',
   'lose':          'assets/sfx/lose.wav',
 };
-// Playback uses the Web Audio API: every sound is fetched and decoded once
-// up front and played from memory, so it starts instantly (an <audio>
-// element per play lagged noticeably, especially on iPad). Falls back to
-// <audio> if Web Audio is unavailable or a sound isn't decoded yet.
-const SFX_VOLUME = 0.5;
-const _AudioCtx = window.AudioContext || window.webkitAudioContext;
-const _audioCtx = _AudioCtx ? new _AudioCtx() : null;
-const _sfxBuffers = {};
-const _sfxPool = {};
-if (_audioCtx) {
+
+// Decoded sounds, filled in once the page has loaded (so the downloads
+// don't hold up the start screen). Until then a sound plays via <audio>.
+const _sfxDecoded = {};
+window.addEventListener('load', () => {
   Object.entries(SFX).forEach(([id, src]) => {
-    fetch(src)
-      .then(r => r.arrayBuffer())
-      .then(data => new Promise((ok, fail) => _audioCtx.decodeAudioData(data, ok, fail)))
-      .then(buffer => { _sfxBuffers[id] = buffer; })
-      .catch(() => {}); // stays on the <audio> fallback
+    loadSound(src).then(decoded => { _sfxDecoded[id] = decoded; });
   });
-}
+}, { once: true });
 
 function playSound(id) {
-  const muteKey = id === 'click' ? 'iq_tap_muted' : 'iq_sound_muted';
-  if (localStorage.getItem(muteKey) === '1') return;
-  const src = SFX[id];
-  if (!src) return;
-  const buffer = _sfxBuffers[id];
-  if (_audioCtx && buffer) {
-    if (_audioCtx.state === 'suspended') _audioCtx.resume();
-    const source = _audioCtx.createBufferSource();
-    const gain = _audioCtx.createGain();
-    gain.gain.value = SFX_VOLUME;
-    source.buffer = buffer;
-    source.connect(gain).connect(_audioCtx.destination);
-    source.start();
-    return;
-  }
-  // Fallback: clone a cached <audio> so overlapping plays don't cut off.
-  const base = _sfxPool[id] || (_sfxPool[id] = new Audio(src));
-  const instance = base.cloneNode();
-  instance.volume = SFX_VOLUME;
-  // Browsers may block audio before the first user interaction — ignore.
-  instance.play().catch(() => {});
+  if (SFX[id] && isSoundEffectsOn()) playSoundFile(SFX[id], _sfxDecoded[id]);
 }
 
-// Browsers (iPad especially) only allow audio to start after a user
-// gesture — unlock the audio context on the first touch/click.
-['pointerdown', 'keydown'].forEach(evt => document.addEventListener(evt, () => {
-  if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume();
-}, { passive: true }));
-
-// "click" sound for every button: any element (or ancestor) with an
-// onclick handler. Played on pointerdown — the moment the finger/button
-// goes down — rather than on click, which only fires on release.
-// Card faces and board cells are skipped — playing a card already has its
-// own sound when it resolves (FLASH_SOUND).
-document.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return; // primary button / touch only
-  let el = e.target;
-  while (el instanceof Element) {
-    if (el.classList.contains('card-face') || el.classList.contains('tissue-cell')) return;
-    if (el.disabled) return;
-    if (el.onclick || el.hasAttribute('onclick')) {
-      playSound('click');
-      return;
-    }
-    el = el.parentElement;
-  }
-}, { passive: true });
+// No tap sound on card faces and board cells: playing a card has its own
+// sound when it resolves (FLASH_SOUND).
+TAP_SOUND_EXCLUDE.push('.card-face', '.tissue-cell');
 
 // Fixed left-to-right board order, regardless of which tissues are active.
 const TISSUE_ORDER = ['liver', 'lung', 'intestine'];
@@ -798,7 +747,9 @@ function renderVirusInfoPanel() {
   wrap.style.setProperty('--virus-color', l.color || 'var(--stealth)');
 
   const iconEl = document.getElementById('virus-info-panel-icon');
-  iconEl.innerHTML = l.iconImg ? `<img src="${l.iconImg}" alt="">` : (l.icon || '🦠');
+  // Presets have a picture; a custom virus has a saved emoji, set as text.
+  if (l.iconImg) iconEl.innerHTML = `<img src="${l.iconImg}" alt="">`;
+  else iconEl.textContent = l.icon || '🦠';
   document.getElementById('virus-info-panel-name').textContent = l.name;
   document.getElementById('virus-info-panel-mutation').innerHTML =
     `<span class="virus-info-panel-label">${I18N.t('virus.mutationRate')}</span> <span class="virus-info-panel-accent">${I18N.t('virus.mutationLevel.' + l.mutation)}</span>`;
@@ -1592,7 +1543,7 @@ function renderBoards() {
     // the CSS size container for them — see .tissue-board-header.
     boardEl.innerHTML = `
       <div class="tissue-board-header">
-        <img class="tissue-board-organ" src="assets/organs/${tissue}.png" alt="" width="1024" height="1024">
+        <img class="tissue-board-organ" src="assets/organs/${tissue}.png" alt="" width="300" height="300">
         <div class="tissue-board-title">${_organ(tissue)}</div>
       </div>
     `;
@@ -1866,7 +1817,7 @@ function toggleTradeGive(i) {
   const idx = tradeGiveSelected.indexOf(i);
   if (activeTutorial && !activeTutorial.allows('tradeGive', { card: activeGame.hand[i], selected: idx !== -1 })) return;
   // Card faces are skipped by the global click sound, so play it here.
-  playSound('click');
+  playTapSound();
   if (idx !== -1) tradeGiveSelected.splice(idx, 1);
   else if (tradeGiveSelected.length < 3) tradeGiveSelected.push(i);
   // After the 3rd card, switch to the receive tab.
@@ -1876,7 +1827,7 @@ function toggleTradeGive(i) {
 
 function toggleTradeReceive(id) {
   if (activeTutorial && tradeReceiveSelected !== id && !activeTutorial.allows('tradeReceive', id)) return;
-  playSound('click'); // see toggleTradeGive()'s own comment above
+  playTapSound(); // see toggleTradeGive()'s own comment above
   tradeReceiveSelected = tradeReceiveSelected === id ? null : id;
   renderTradeModal();
 }
@@ -2097,7 +2048,7 @@ function playSelectedCard(target) {
   const gotSpeedCue = res.ok && card.id === 'spread-speed-plus' && speedDelta;
   if (gotSpeedCue) flashSpeedDelta(speedDelta);
   // Plays with no board or speed effect still get a click sound.
-  if (res.ok && !touchedCells && !gotSpeedCue) playSound('click');
+  if (res.ok && !touchedCells && !gotSpeedCue) playTapSound();
 }
 
 // End Turn waits this long before the next turn starts, so the last

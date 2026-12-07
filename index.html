@@ -23,6 +23,9 @@
   <link rel="icon" type="image/png" href="assets/icons/app-icon.png">
   <link rel="apple-touch-icon" href="assets/icons/app-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <!-- Patient picture's transparency mask (see #patient-img): without it
+       the figure stays hidden, so fetch it as early as the image itself. -->
+  <link rel="preload" as="image" href="assets/images/patient/patient-mask-600.png" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
@@ -247,6 +250,11 @@
     .patient-img-inner img {
       width:100%; height:auto;
       display:block; mix-blend-mode:screen;
+      /* The JPEG has no transparency: this mask supplies it (see the img). */
+      -webkit-mask-image:url(assets/images/patient/patient-mask-600.png);
+              mask-image:url(assets/images/patient/patient-mask-600.png);
+      -webkit-mask-size:100% 100%; mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
     }
 
     /* Tooltip */
@@ -732,21 +740,39 @@
             <div class="tooltip-action" id="tt-action"></div>
           </div>
 
-          <!-- Patient body (transparent PNG) in three widths, made from
-               patient_upscale.png by make-sizes.swift. The browser downloads
+          <!-- Patient body in three widths, made from patient_upscale.png by
+               make-sizes.swift. Each width is a JPEG (colours) plus a
+               grey+alpha PNG mask (transparency) — together about a quarter
+               of one transparent PNG. The CSS starts with the 600 mask;
+               patientMask() switches to the mask matching the image the
+               browser picked, once that mask has loaded (an unloaded mask
+               would hide the figure). The browser downloads
                only the smallest one that's sharp enough for the screen.
                `sizes` is a first guess from the window height (the body
                fills the height below the header; width = height × 0.42);
                layoutPatient() then sets the exact drawn width. -->
-          <img src="assets/images/patient/patient-600.png"
-               srcset="assets/images/patient/patient-600.png 600w,
-                       assets/images/patient/patient-900.png 900w,
-                       assets/images/patient/patient-1200.png 1200w"
+          <script>
+            function patientMask(img) {
+              const m = /patient-(\d+)\.jpg/.exec(img.currentSrc || img.src);
+              if (!m || m[1] === '600') return; // the CSS default already
+              const url = 'assets/images/patient/patient-mask-' + m[1] + '.png';
+              const pre = new Image();
+              pre.onload = () => {
+                img.style.webkitMaskImage = img.style.maskImage = 'url(' + url + ')';
+              };
+              pre.src = url;
+            }
+          </script>
+          <img src="assets/images/patient/patient-600.jpg"
+               srcset="assets/images/patient/patient-600.jpg 600w,
+                       assets/images/patient/patient-900.jpg 900w,
+                       assets/images/patient/patient-1200.jpg 1200w"
                sizes="calc((100vh - 10rem) * 0.42)" width="600" height="1437"
                decoding="async" fetchpriority="high"
                alt="Patient body" data-i18n-alt="patient.imageAlt"
                id="patient-img"
                style="width:100%;height:auto;display:block;mix-blend-mode:screen;"
+               onload="patientMask(this)"
                onerror="this.style.display='none';document.getElementById('patient-fallback').style.display='flex'">
 
           <!-- Fallback if image not found -->
@@ -760,7 +786,7 @@
               <path d="M38 136 Q34 150 33 175 Q32 190 36 197 L50 197 L50 137 Z"/>
               <path d="M62 136 Q66 150 67 175 Q68 190 64 197 L50 197 L50 137 Z"/>
             </svg>
-            <div style="font-size:0.6875rem;color:var(--muted);text-align:center;padding:0 0.75rem;">assets/images/patient/patient-600.png</div>
+            <div style="font-size:0.6875rem;color:var(--muted);text-align:center;padding:0 0.75rem;">assets/images/patient/patient-600.jpg</div>
           </div>
 
           <!-- Hotspot blobs — positioned via JS -->
@@ -940,7 +966,7 @@
           <div class="modal-section-title" data-i18n="app.name">Immune Quest</div>
           <div class="about-text">
             <span data-i18n="about.text">Immune Quest is a free educational game platform designed to empower young people with trustworthy knowledge about infections, the immune system, vaccines, and treatments.</span><br><br>
-            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.07"}'>© Version 1.07 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
+            <span style="color:var(--muted)" data-i18n="about.credits" data-i18n-args='{"version":"1.08"}'>© Version 1.08 (2026) · Developed by Arwen Altenburg with Anthropic Claude (Sonnet 4.6 &amp; 5, Opus 5.5) &amp; Google Gemini.</span>
           </div>
         </div>
         <div class="modal-section">
@@ -975,14 +1001,14 @@
           <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center;">
             <span data-i18n="settings.sound">Sound effects</span>
             <label class="toggle-switch">
-              <input type="checkbox" id="toggle-sound" onchange="setSound(this.checked)">
+              <input type="checkbox" id="toggle-sound" onchange="setSoundEffectsOn(this.checked)">
               <span class="toggle-slider"></span>
             </label>
           </div>
           <div class="modal-section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
             <span data-i18n="settings.tapSound">Tap sound</span>
             <label class="toggle-switch">
-              <input type="checkbox" id="toggle-tap-sound" onchange="setTapSound(this.checked)">
+              <input type="checkbox" id="toggle-tap-sound" onchange="setTapSoundOn(this.checked)">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -1046,7 +1072,7 @@
               <span class="star" data-value="5">★</span>
             </div>
           </div>
-          <textarea class="feedback-area" id="feedback-text" placeholder="Tell us what you think, report a bug, or suggest a new feature..." data-i18n-placeholder="feedback.placeholder" style="margin-top:0.625rem;"></textarea>
+          <textarea class="feedback-area" id="feedback-text" maxlength="2000" placeholder="Tell us what you think, report a bug, or suggest a new feature..." data-i18n-placeholder="feedback.placeholder" style="margin-top:0.625rem;"></textarea>
           <button class="feedback-submit" onclick="submitFeedback()" data-i18n="feedback.send">Send →</button>
           <div id="feedback-confirm" style="font-size:0.8125rem;color:var(--accent3);display:none;" data-i18n="feedback.thanks">✓ Thanks for your feedback!</div>
         </div>
@@ -1492,7 +1518,12 @@ function _loadGoatcounter() {
   window.goatcounter = { no_onload: true, allow_local: false };
   const s = document.createElement('script');
   s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
+  // Pinned version with an integrity hash: if GoatCounter's server ever
+  // served different code, the browser refuses to run it. A new version
+  // needs a new hash: openssl dgst -sha384 -binary count.vN.js | openssl base64 -A
+  s.src = 'https://gc.zgo.at/count.v4.js';
+  s.integrity = 'sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+';
+  s.crossOrigin = 'anonymous';
   s.dataset.goatcounter = GOATCOUNTER_ENDPOINT;
   s.onload = () => {
     _goatcounterQueue.forEach(job => window.goatcounter.count(job));
@@ -1698,7 +1729,7 @@ window.addEventListener('message', (e) => {
   // ── Game result (score + win/loss) ──
   if (data.type === 'iq_game_result' && currentGameType) {
     const won   = data.win === true;
-    const score = typeof data.score === 'number' ? data.score : null;
+    const score = Number.isFinite(data.score) ? data.score : null;
     recordGameResult(currentGameType, won, score);
     return;
   }
@@ -2249,62 +2280,8 @@ function setTracking(on) {
   localStorage.setItem('iq_no_track', on ? '0' : '1');
 }
 
-// Same 'iq_sound_muted' setting the games read (shared localStorage).
-function setSound(on) {
-  localStorage.setItem('iq_sound_muted', on ? '0' : '1');
-}
-// Button tap/click sound — its own 'iq_tap_muted' setting, independent of
-// the sound effects above (also shared with the games).
-function setTapSound(on) {
-  localStorage.setItem('iq_tap_muted', on ? '0' : '1');
-}
-
-// Selection/tap sound — the same file Stealth Mission uses for its buttons.
-// Decoded once via Web Audio so it plays instantly (falls back to <audio>),
-// and played on pointerdown for any element (or ancestor) with an onclick.
-// Respects the shared 'iq_tap_muted' setting (not 'iq_sound_muted').
-const CLICK_SFX = 'assets/audio/546079__stavsounds__button-selected.wav';
-const CLICK_SFX_VOLUME = 0.5;
-const _clickCtxClass = window.AudioContext || window.webkitAudioContext;
-const _clickCtx = _clickCtxClass ? new _clickCtxClass() : null;
-let _clickBuffer = null;
-let _clickAudio = null;
-if (_clickCtx) {
-  fetch(CLICK_SFX)
-    .then(r => r.arrayBuffer())
-    .then(data => new Promise((ok, fail) => _clickCtx.decodeAudioData(data, ok, fail)))
-    .then(buffer => { _clickBuffer = buffer; })
-    .catch(() => {}); // stays on the <audio> fallback
-}
-function playClickSound() {
-  if (localStorage.getItem('iq_tap_muted') === '1') return;
-  if (_clickCtx && _clickBuffer) {
-    if (_clickCtx.state === 'suspended') _clickCtx.resume();
-    const source = _clickCtx.createBufferSource();
-    const gain = _clickCtx.createGain();
-    gain.gain.value = CLICK_SFX_VOLUME;
-    source.buffer = _clickBuffer;
-    source.connect(gain).connect(_clickCtx.destination);
-    source.start();
-    return;
-  }
-  const base = _clickAudio || (_clickAudio = new Audio(CLICK_SFX));
-  const instance = base.cloneNode();
-  instance.volume = CLICK_SFX_VOLUME;
-  instance.play().catch(() => {});
-}
-['pointerdown', 'keydown'].forEach(evt => document.addEventListener(evt, () => {
-  if (_clickCtx && _clickCtx.state === 'suspended') _clickCtx.resume();
-}, { passive: true }));
-document.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return; // primary button / touch only
-  let el = e.target;
-  while (el instanceof Element) {
-    if (el.disabled) return;
-    if (el.onclick || el.hasAttribute('onclick')) { playClickSound(); return; }
-    el = el.parentElement;
-  }
-}, { passive: true });
+// Sound settings and the button tap sound: games/shared/ui.js (section 6),
+// shared with the games.
 
 function resetProgress() {
   Object.keys(localStorage).filter(k => k.startsWith('iq_')).forEach(k => localStorage.removeItem(k));
@@ -2314,10 +2291,10 @@ function resetProgress() {
 }
 
 function shareTwitter() {
-  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('share.message')) + '&url=' + encodeURIComponent(location.href), '_blank');
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('share.message')) + '&url=' + encodeURIComponent(location.href), '_blank', 'noopener');
 }
 function shareWhatsApp() {
-  window.open('https://wa.me/?text=' + encodeURIComponent(t('share.messageShort') + location.href), '_blank');
+  window.open('https://wa.me/?text=' + encodeURIComponent(t('share.messageShort') + location.href), '_blank', 'noopener');
 }
 function shareEmail() {
   location.href = 'mailto:?subject=' + encodeURIComponent(t('share.emailSubject')) + '&body=' + encodeURIComponent(t('share.emailBody') + location.href);
@@ -2328,10 +2305,7 @@ function copyLink() {
     setTimeout(() => document.getElementById('copy-label').textContent = t('share.copyLink'), 2000);
   });
 }
-// Anonymous feedback (no email, account or identifying data) goes to a
-// Google Apps Script Web App that appends {timestamp, rating, text} to a
-// private Google Sheet — setup in feedback-apps-script/README.md.
-const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBJVOQ3tAi_5TDrMexUD_KIYuj2MDPN5jLyXPlwukk_SEzGnINQVTPCX-a8geL6Cr9/exec';
+// Anonymous feedback goes to FEEDBACK_ENDPOINT (games/shared/ui.js).
 
 // Star rating: setupStarRating()/paintStarRating() in games/shared/ui.js
 // (the chosen value is read from the container's data-value).
@@ -2360,13 +2334,6 @@ function submitFeedback() {
   document.getElementById('toggle-tracking').checked = !noTrack;
 })();
 
-// Init sound toggle from stored preference — same default-on/'1'-means-
-// muted convention as the tracking toggle above.
-(function() {
-  document.getElementById('toggle-sound').checked = localStorage.getItem('iq_sound_muted') !== '1';
-  document.getElementById('toggle-tap-sound').checked = localStorage.getItem('iq_tap_muted') !== '1';
-})();
-
 // ════════════════════════════════════════════════
 //  SHARED UI INITIALIZATION — Main Hub
 // ════════════════════════════════════════════════
@@ -2385,7 +2352,7 @@ const HUB_CONFIG = {
 };
 </script>
 
-<script src="./games/shared/ui.js?cachebust=249"></script>
+<script src="./games/shared/ui.js?cachebust=251"></script>
 
 <script>
 // Initialize shared UI for main hub
@@ -2402,6 +2369,9 @@ if (gameToReopen) {
   launchGame(gameToReopen, { reopened: true });
 }
 setupStarRating('feedback-rating'); // star rating helpers come from ui.js
+// Sound switches show the saved settings (helpers from ui.js, section 6).
+document.getElementById('toggle-sound').checked = isSoundEffectsOn();
+document.getElementById('toggle-tap-sound').checked = isTapSoundOn();
 maybeOfferInstall();                // needs isRunningAsWebApp() from ui.js
 </script>
 

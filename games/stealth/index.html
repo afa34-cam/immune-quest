@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stealth Mission — Immune Quest</title>
+<!-- Start downloading what the "Choose your virus" screen needs straight
+     away. en.js is otherwise only requested once i18n.js has run, and the
+     virus pictures only once every game script has. Keep the en.js
+     cachebust equal to i18n.js's (i18n.js requests it with its own). -->
+<link rel="preload" as="script" href="../../locales/en.js?cachebust=247">
+<link rel="preload" as="image" href="assets/build-virus/influenza_virus.svg">
+<link rel="preload" as="image" href="assets/build-virus/norovirus.svg">
+<link rel="preload" as="image" href="assets/build-virus/hepatitis_virus.svg">
 <!-- The game's words in the player's language: loads locales/*.js and t() -->
 <script src="../../lib/i18n.js?cachebust=247"></script>
 <link rel="icon" type="image/png" href="../../assets/icons/app-icon.png">
@@ -1923,14 +1931,14 @@ const STEALTH_GAME_CONFIG = {
 };
 </script>
 
-<script src="../shared/ui.js?cachebust=249"></script>
+<script src="../shared/ui.js?cachebust=251"></script>
 
 <!-- Mission engine -->
 <script src="config.js?cachebust=245"></script>
 <script src="board.js?cachebust=245"></script>
 <script src="cards.js?cachebust=245"></script>
 <script src="game.js?cachebust=245"></script>
-<script src="game-ui.js?cachebust=247"></script>
+<script src="game-ui.js?cachebust=250"></script>
 <script src="tutorial-game.js?cachebust=245"></script>
 <script src="tutorial.js?cachebust=245"></script>
 
@@ -2332,12 +2340,16 @@ function createCompactVirusCard(virus){
   if(selectedVirus && selectedVirus.id === virus.id) card.classList.add('selected');
   // Custom viruses use orange, distinct from the presets' colours.
   card.style.setProperty('--virus-color', virus.color || '#ff9d3f');
-  // The name is user text: added as a text node, never as HTML.
-  card.innerHTML = `
-    <span class="vcard-compact-icon">${virus.icon || '🧬'}</span>
-    <button class="vcard-compact-delete" onclick="deleteVirus('${virus.id}', event)">✕</button>
-  `;
-  card.insertBefore(document.createTextNode(virus.name), card.querySelector('.vcard-compact-delete'));
+  // Saved values (icon, name, id) are added as text and a listener, never
+  // as HTML, so nothing in storage can turn into page code.
+  const icon = document.createElement('span');
+  icon.className = 'vcard-compact-icon';
+  icon.textContent = virus.icon || '🧬';
+  const del = document.createElement('button');
+  del.className = 'vcard-compact-delete';
+  del.textContent = '✕';
+  del.onclick = (e) => deleteVirus(virus.id, e);
+  card.append(icon, document.createTextNode(virus.name), del);
   card.onclick = () => toggleVirus(virus.id);
   return card;
 }
