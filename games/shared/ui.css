@@ -12,6 +12,13 @@
    is the fallback for older browsers. */
 html{ font-size:clamp(14px, min(1.45vw, 2.15vh), 24px); }
 html{ font-size:clamp(14px, min(1.45vw, 2.15dvh), 24px); }
+/* Mouse/trackpad (laptops, desktops): about 15% smaller and capped at
+   20px. Touch screens keep the larger scale above — fingers need the
+   bigger targets, a mouse pointer doesn't. */
+@media (hover: hover) and (pointer: fine){
+  html{ font-size:clamp(13px, min(1.25vw, 1.85vh), 20px); }
+  html{ font-size:clamp(13px, min(1.25vw, 1.85dvh), 20px); }
+}
 
 :root{
   --bg:#070c18; --panel:#0d1525; --border:#24406a;
